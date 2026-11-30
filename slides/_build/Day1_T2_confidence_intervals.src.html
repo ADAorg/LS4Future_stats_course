@@ -6,6 +6,12 @@
 <title>Day 1 · Confidence intervals</title>
 <style>/*CSS*/</style>
 <style>
+.skt{border-collapse:collapse;font-size:15.5px;font-variant-numeric:tabular-nums;width:100%}
+.skt th{font-weight:400;font-size:12px;letter-spacing:.08em;color:var(--muted);text-align:right;padding:2px 6px;border-bottom:1px solid var(--line)}
+.skt td{text-align:right;padding:3px 6px;color:var(--ink2);border-bottom:1px solid var(--line)}
+.skt td:first-child{text-align:left}
+ul.clean.fix li{font-size:16px;line-height:1.35;padding:3px 0 3px 22px;color:var(--ink2)}
+ul.clean.fix li::before{top:10px;width:8px;height:8px}
 .formula{font-size:22px;line-height:1.75;font-variant-numeric:tabular-nums}
 .formula .lhs{display:inline-block;width:150px;color:var(--ink2)}
 .formula .res{color:var(--pc2)}
@@ -170,24 +176,32 @@
 <!-- ============ 8 PROMISE ============ -->
 <section class="slide" id="promise">
   <h1>When the 95% promise <em>breaks</em>.</h1>
-  <div class="row" style="gap:28px">
-    <div class="col" style="flex:2.1">
+  <div class="row" style="gap:26px">
+    <div class="col" style="flex:0 0 690px">
       <div class="controls"><button class="btn primary" id="promRun">Simulate 10,000 studies per point</button></div>
-      <svg id="promSvg" width="780" height="440"></svg>
+      <svg id="promSvg" width="690" height="440"></svg>
     </div>
-    <div class="col" style="flex:1;padding-top:6px">
-      <p class="small" style="margin-top:0">The t-interval assumes study means are roughly <em>normal</em>. With small samples of skewed data, they aren't yet (Topic 1, central limit theorem).</p>
-      <p class="small" style="margin:14px 0 4px"><b>In your own small experiments:</b></p>
-      <ul class="clean small" style="font-size:18px">
+    <div class="col" style="padding-top:2px">
+      <p class="callout" style="font-size:17px;margin:0">The t-interval <b>assumes the study means are normal</b>. The <b>central limit theorem</b> (Topic 1) says they become normal as n grows, whatever the shape of the patients. But how fast?</p>
+      <p class="small" style="margin:12px 0 4px;font-size:16px"><b>It depends on the skew:</b> skew of means ≈ skew of data&nbsp;÷&nbsp;√n.</p>
+      <table class="skt">
+        <tr><th></th><th>patients</th><th>n = 5</th><th>n = 30</th></tr>
+        <tr><td style="color:var(--pc1)">Age</td><td>−0.15</td><td>0.07</td><td>0.03</td></tr>
+        <tr><td style="color:var(--pc2)">Tumour size</td><td>1.8</td><td>0.8</td><td>0.3</td></tr>
+        <tr><td style="color:var(--sc1)">Positive nodes</td><td>2.9</td><td>1.3</td><td>0.5</td></tr>
+      </table>
+      <p class="small" style="margin:8px 0 0;font-size:16px">Small skewed samples also <b>miss the long tail</b>: mean and SD both come out too small, so the interval sits too low and is too narrow.</p>
+      <p class="small" style="margin:12px 0 2px;font-size:16px"><b>In your own small experiments:</b></p>
+      <ul class="clean fix" style="margin:0">
         <li>more replicates if you can</li>
-        <li>log-transform skewed measurements (fold changes, concentrations)</li>
+        <li>log-transform skewed measurements</li>
         <li>bootstrap or non-parametric intervals</li>
         <li>say so: "n = 4, interval approximate"</li>
       </ul>
     </div>
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Notebook section D · discussion question 3</span></div>
-  <aside class="notes">Click the button: each point is 10,000 simulated studies of nominal 95% t-intervals. Age is nearly symmetric and sits close to 95% even at small n. Tumour size is skewed and falls short at small n. Positive nodes is very skewed and falls short most. This explains the pooled number on the room slide. The fix list on the right is practical: most bench experiments are small, and many measurements (concentrations, expression, counts) are right-skewed.</aside>
+  <aside class="notes">Click the button: each point is 10,000 simulated studies of nominal 95% t-intervals. Age is nearly symmetric and sits close to 95% even at small n. Tumour size is skewed and falls short at small n. Positive nodes is very skewed and falls short most. This explains the pooled number on the room slide. Why the difference: the t-interval assumes the study means are normal, and the central limit theorem (Topic 1, "averages forget the shape of the data") only gets them there gradually. The skew of the means shrinks like 1/√n, so to halve it you need four times the patients: roughly 80 patients for tumour size and 200 for positive nodes before the means are about as symmetric as age is at any n. "n = 30 is enough" is a rule of thumb for mildly skewed data, not a law. The second, more intuitive reason: a small sample from right-skewed data usually misses the long tail, so its mean is too low and its SD too small at the same time; the interval is shifted down and too narrow, and misses the truth on one side. The fix list on the right is practical: most bench experiments are small, and many measurements (concentrations, expression, counts) are right-skewed.</aside>
 </section>
 
 <!-- ============ 9 STATEMENTS ============ -->
@@ -433,7 +447,7 @@ hooks['lab']={init(){
 
 /* ---- 8 promise ---- */
 hooks['promise']={init(){
-  const ns=[5,10,20,30,50,100],K=10000,W=780,H=440,m={l:60,r:130,t:20,b:50};
+  const ns=[5,10,20,30,50,100],K=10000,W=690,H=440,m={l:60,r:120,t:20,b:50};
   const series=[['age','Age',C.pc1],['tsize','Tumour size',C.pc2],['pnodes','Positive nodes',C.sc1]];
   const svg=d3.select('#promSvg');
   const x=d3.scaleLog().domain([4.5,110]).range([m.l,W-m.r]),y=d3.scaleLinear().domain([.80,1]).range([H-m.b,m.t]);
