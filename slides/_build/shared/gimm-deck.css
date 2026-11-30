@@ -36,6 +36,9 @@ em{font-style:italic}
 .btn.primary:hover{background:#3a0a6b}
 .btn.on{background:var(--pc2);border-color:var(--pc2);color:#fff}
 .btn:disabled{opacity:.4;cursor:default}
+.btn.nextdeck{display:inline-block;text-decoration:none}
+.dark .btn.nextdeck{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.dark .btn.nextdeck:hover{background:rgba(255,255,255,.12)}
 .seg{display:inline-flex;gap:6px;align-items:center}
 .seg .lab{font-size:15px;color:var(--muted);margin-right:4px}
 /* readouts */

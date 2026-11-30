@@ -1,0 +1,17 @@
+[
+  {"day": 0, "block": "", "k": "T0", "t": "Course introduction", "f": "day1/Day1_T0_course_introduction.html", "u": "TH6f6B6nEKvyV1VEBKheEm", "nb": ""},
+  {"day": 1, "block": "Morning · From samples to conclusions", "k": "T1", "t": "Sampling variability", "f": "day1/Day1_T1_sampling_variability.html", "u": "H94yKFgupwtQsn3AbN1iw9", "nb": "Day1_HO1_sampling_variability"},
+  {"day": 1, "block": "Morning · From samples to conclusions", "k": "T2", "t": "Confidence intervals", "f": "day1/Day1_T2_confidence_intervals.html", "u": "CkS288TMJn5TnFvpoE8R1T", "nb": "Day1_HO2_confidence_intervals"},
+  {"day": 1, "block": "Morning · From samples to conclusions", "k": "T3", "t": "p-values", "f": "day1/Day1_T3_p_values.html", "u": "XEPFriEFbFXjPkZP52brKj", "nb": "Day1_HO3_p_values"},
+  {"day": 1, "block": "Afternoon · Errors, power, choosing a test", "k": "T4", "t": "False positives", "f": "day1/Day1_T4_false_positives.html", "u": "5gdG2b4sM1mLPoBTRADnts", "nb": "Day1_HO4_false_positives"},
+  {"day": 1, "block": "Afternoon · Errors, power, choosing a test", "k": "T5", "t": "Power and sample size", "f": "day1/Day1_T5_power_sample_size.html", "u": "J9HLfw5Unkb6trq6Zjj4Di", "nb": "Day1_HO5_power_sample_size"},
+  {"day": 1, "block": "Afternoon · Errors, power, choosing a test", "k": "T6", "t": "Choosing a test", "f": "day1/Day1_T6_choosing_a_test.html", "u": "2CeAVt3Uf2zhi7HVnqucf6", "nb": "Day1_HO6_choosing_a_test"},
+  {"day": 2, "block": "Morning · The linear model", "k": "T1", "t": "Tests as linear models", "f": "day2/Day2_T1_tests_as_linear_models.html", "u": "8NeXzC6vq6FvLipUPMBg4M", "nb": "Day2_HO1_tests_as_linear_models"},
+  {"day": 2, "block": "Morning · The linear model", "k": "T2", "t": "Adjustment and interactions", "f": "day2/Day2_T2_adjustment_interactions.html", "u": "CsDiBEeRUQW53xrnsjaera", "nb": "Day2_HO2_multiple_regression_interactions"},
+  {"day": 2, "block": "Morning · The linear model", "k": "T3", "t": "Model diagnostics", "f": "day2/Day2_T3_model_diagnostics.html", "u": "7H6aoPJn8Y8rJK7QuLR95g", "nb": "Day2_HO3_model_diagnostics"},
+  {"day": 2, "block": "Afternoon · Beyond normal outcomes", "k": "T4", "t": "Logistic regression", "f": "day2/Day2_T4_logistic_regression.html", "u": "LYRDyccyVwtvbhe3JA9enN", "nb": "Day2_HO4_logistic_regression"},
+  {"day": 2, "block": "Afternoon · Beyond normal outcomes", "k": "T5", "t": "Count models", "f": "day2/Day2_T5_count_models.html", "u": "VEKSpp2GLUy9Egho9kp81X", "nb": "Day2_HO5_count_models"},
+  {"day": 2, "block": "Afternoon · Beyond normal outcomes", "k": "T6", "t": "Differential expression and FDR", "f": "day2/Day2_T6_DE_and_FDR.html", "u": "6KggZxhG2wxMSTapdMmhgP", "nb": "Day2_HO6_DE_and_FDR"},
+  {"day": 3, "block": "Morning · Survival and design", "k": "T1", "t": "Survival analysis", "f": "day3/Day3_T1_survival_analysis.html", "u": "5i2j9VMGf1zfmWmKBB6VAp", "nb": "Day3_HO1_survival_analysis"},
+  {"day": 3, "block": "Morning · Survival and design", "k": "T2", "t": "Experimental design", "f": "day3/Day3_T2_experimental_design.html", "u": "TGH2R9wtPw4r4FLFtxtUz8", "nb": "Day3_HO2_experimental_design"}
+]

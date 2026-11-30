@@ -191,8 +191,12 @@ function barPath(x0,x1,y0,yTop,r){ // bar with rounded top corners anchored at b
 }
 
 
+/* ---------- links between decks: local file when opened offline, published page otherwise ---------- */
+const deckHref=d=>location.protocol==='file:'?'../'+d.f:'https://claude.ai/artifact/'+d.u;
+
 /* ---------- deck engine ---------- */
 function startDeck(hooks){
+  document.querySelectorAll('a.nextdeck').forEach(a=>{a.href=deckHref(a.dataset);a.target='_blank';a.rel='noopener'});
   const slides=[...document.querySelectorAll('.slide')];
   const stage=document.getElementById('stage');
   let cur=-1;const inited=new Set();
