@@ -147,7 +147,7 @@
     </div>
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · notebook section A</span></div>
-  <aside class="notes">Go through age first: the therapy group is older, and not one of 2,000 shuffles produces a gap that big (bottom panel: the pink line sits far outside the chance distribution). Then menopausal status, which tells the same story. Tumour size, nodes and grade look balanced. Oestrogen receptor also differs. Ask: does a tiny p-value for age mean therapy makes patients older? No: age came first. It means who got therapy depended on age. That's the next slide.</aside>
+  <aside class="notes">Go through age first: the therapy group is older, and not one of 2,000 shuffles produces a gap that big (bottom panel: the pink line sits far outside the chance distribution). Then tumour size and positive nodes: balanced, the observed gap sits in the middle of the shuffles. Oestrogen receptor differs (p ≈ 0.001). End with menopausal status: it is a yes/no variable, but the logic is identical. Compare the share of post-menopausal patients (76% vs 48%), shuffle the labels, and see where the real difference falls. The chi-square test in the notebook is just the formula for this comparison; Topic 6 comes back to it. Grade and progesterone receptor (in the notebook) are balanced: p = 0.27 and 0.21. Ask: does a tiny p-value for age mean therapy makes patients older? No: age came first. It means who got therapy depended on age and menopausal status. That's the next slide.</aside>
 </section>
 
 <!-- ============ 7 CONFOUNDING ============ -->
@@ -339,12 +339,10 @@ hooks['tail']={init(){
 /* ---- 6 baseline ---- */
 const BL = {
   age:{label:'Age',unit:'years',type:'num',dom:[20,82]},
-  menostat:{label:'Menopausal status',type:'cat',cats:[[0,'Pre'],[1,'Post']]},
   tsize:{label:'Tumour size',unit:'mm',type:'num',dom:[0,120]},
   pnodes:{label:'Positive nodes',unit:'nodes',type:'num',dom:[0,52]},
-  tgrade:{label:'Tumour grade',type:'cat',cats:[[1,'I'],[2,'II'],[3,'III']]},
-  progrec:{label:'Progesterone rec.',unit:'fmol/l',type:'num',dom:[0,2400]},
-  estrec:{label:'Oestrogen rec.',unit:'fmol/l',type:'num',dom:[0,1150]}
+  estrec:{label:'Oestrogen rec.',unit:'fmol/l',type:'num',dom:[0,1150]},
+  menostat:{label:'Menopausal status',type:'bin',yes:'post-menopausal',no:'pre'}   // coded 1 = post
 };
 hooks['baseline']={init(){
   const W=770,H=300,m={l:120,r:20,t:20,b:44};
@@ -369,27 +367,23 @@ hooks['baseline']={init(){
       document.getElementById('blDiff').innerHTML=`${w.diff>=0?'+':''}${fmt1(w.diff)} <small>${cfg.unit}, 95% CI [${fmt1(w.diff-tc*w.se)}, ${fmt1(w.diff+tc*w.se)}]</small>`;
       document.getElementById('blTestK').textContent='TEST (NUMBERS)';document.getElementById('blTest').textContent='Welch t-test';
       pval=w.p;obs=w.diff;nullStat=permDiffs(vals,NA,2000);permStat='diff';
-    }else{
-      const ct=chi2Table(G,vals);const x=d3.scaleBand().domain(cfg.cats.map(c=>c[1])).range([m.l,W-m.r]).padding(0.3);
-      const y=d3.scaleLinear().domain([0,100]).range([H-m.b,m.t]);
-      g.append('g').attr('transform',`translate(${m.l},0)`).call(gg=>axisL(gg,y,5,W-m.l-m.r)).call(gg=>gg.selectAll('.tick text').text(d=>d+'%'));
-      g.append('g').attr('transform',`translate(0,${H-m.b})`).call(gg=>gg.call(d3.axisBottom(x).tickSize(0).tickPadding(10)).attr('class','axis'));
-      g.append('text').attr('class','axlab').attr('x',W-m.r).attr('y',H-4).attr('text-anchor','end').text(cfg.label);
-      const xi=d3.scaleBand().domain([1,0]).range([0,x.bandwidth()]).padding(0.08);
-      cfg.cats.forEach(([code,name],j)=>{groups.forEach(([gc,lab,col])=>{
-        const pct=100*ct.O[gc][ct.cats.indexOf(code)]/ct.rs[gc];
-        g.append('path').attr('fill',col).attr('d',barPath(x(name)+xi(gc),x(name)+xi(gc)+xi.bandwidth(),y(0),y(pct),4))
-          .on('mousemove',ev=>showTip(ev,`${lab}: <b>${fmt1(pct)}%</b> ${name}`)).on('mouseleave',hideTip);
-        g.append('text').attr('class','lbl').attr('text-anchor','middle').attr('x',x(name)+xi(gc)+xi.bandwidth()/2).attr('y',y(pct)-6).text(`${Math.round(pct)}%`);})});
-      const lg=g.append('g').attr('transform',`translate(${m.l+10},${m.t+4})`);
-      groups.forEach(([gc,lab,col],k)=>{lg.append('rect').attr('x',k*190).attr('width',12).attr('height',12).attr('rx',2).attr('fill',col);lg.append('text').attr('class','lbl').attr('x',k*190+18).attr('y',11).text(lab)});
-      const c0=cfg.cats[cfg.cats.length-1];
-      const pctA=100*ct.O[1][ct.cats.indexOf(c0[0])]/ct.rs[1],pctB=100*ct.O[0][ct.cats.indexOf(c0[0])]/ct.rs[0];
-      document.getElementById('blDiffK').textContent=`SHARE "${c0[1]}" (THERAPY vs NONE)`;
-      document.getElementById('blDiff').innerHTML=`${fmt1(pctA)}% <small>vs</small> ${fmt1(pctB)}%`;
-      document.getElementById('blTestK').textContent='TEST (CATEGORIES)';document.getElementById('blTest').textContent=`Chi-square, ${ct.df} df`;
-      pval=ct.p;obs=ct.stat;permStat='chi';
-      nullStat=new Float64Array(2000);for(let k=0;k<2000;k++)nullStat[k]=chi2Table(shuffled(G),vals).stat;
+    }else{  // yes/no variable: same layout and same shuffle logic, on the percentage of "yes" (mean of 0/100 values)
+      const pc=vals.map(v=>v*100),a=pc.filter((_,i)=>G[i]),b=pc.filter((_,i)=>!G[i]);
+      const pA=mean(a),pB=mean(b),diff=pA-pB,se=Math.sqrt(pA*(100-pA)/a.length+pB*(100-pB)/b.length);
+      const x=d3.scaleLinear().domain([0,100]).range([m.l,W-m.r]);const rows=[90,200];
+      g.append('g').attr('transform',`translate(0,${H-m.b})`).call(gg=>axisB(gg,x,5)).call(gg=>gg.selectAll('.tick text').text(d=>d+'%'));
+      g.append('text').attr('class','axlab').attr('x',W-m.r).attr('y',H-8).attr('text-anchor','end').text(`${cfg.label}: share ${cfg.yes}`);
+      groups.forEach(([code,lab,col],k)=>{const p=code?pA:pB,y0=rows[k]-30;
+        g.append('text').attr('class','lbl').attr('x',0).attr('y',rows[k]+5).attr('fill',code?C.pc2:C.ink2).text(lab);
+        g.append('rect').attr('x',x(0)).attr('width',x(100)-x(0)).attr('y',y0).attr('height',60).attr('rx',6).attr('fill',C.line);
+        g.append('rect').attr('x',x(0)).attr('width',x(p)-x(0)).attr('y',y0).attr('height',60).attr('rx',6).attr('fill',col);
+        g.append('text').attr('class','lbl').attr('x',x(p)-10).attr('y',rows[k]+6).attr('text-anchor','end').style('fill','#fff').text(`${Math.round(p)}% ${cfg.yes}`);
+        g.append('text').attr('class','lbl').attr('x',x(p)+10).attr('y',rows[k]+6).style('fill',C.ink2).text(`${100-Math.round(p)}% ${cfg.no}`);});
+      document.getElementById('blDiffK').textContent='DIFFERENCE IN PROPORTIONS (THERAPY − NONE)';
+      document.getElementById('blDiff').innerHTML=`${diff>=0?'+':''}${fmt1(diff)} <small>percentage points, 95% CI [${fmt1(diff-1.96*se)}, ${fmt1(diff+1.96*se)}]</small>`;
+      document.getElementById('blTestK').textContent='TEST (YES / NO)';
+      document.getElementById('blTest').innerHTML='Chi-square test <small style="font-size:15px;color:var(--muted)">compares the two proportions</small>';
+      pval=chi2Table(G,vals).p;obs=diff;nullStat=permDiffs(pc,NA,2000);permStat='diff';
     }
     document.getElementById('blP').textContent=fmtP(pval);
     // null panel
@@ -400,7 +394,7 @@ hooks['baseline']={init(){
     const xn=d3.scaleLinear().domain([ext[0]-pad,ext[1]+pad]).range([nm.l,NW-nm.r]);
     const nb=d3.bin().domain(xn.domain()).thresholds(40)(nullStat);const yn=d3.scaleLinear().domain([0,d3.max(nb,b=>b.length)]).range([NH-nm.b,nm.t]);
     gn.append('text').attr('class','lbl').attr('x',0).attr('y',(NH-nm.b+nm.t)/2).text('2,000 shuffles');
-    gn.append('text').attr('class','tiny').attr('x',0).attr('y',(NH-nm.b+nm.t)/2+18).attr('fill',C.muted).style('font-size','13px').text(permStat==='diff'?'difference in means':'chi-square statistic');
+    gn.append('text').attr('class','tiny').attr('x',0).attr('y',(NH-nm.b+nm.t)/2+18).attr('fill',C.muted).style('font-size','13px').text(cfg.type==='bin'?'difference in % points':'difference in means');
     gn.append('g').selectAll('path').data(nb).join('path').attr('fill',C.popL).attr('d',b=>barPath(xn(b.x0)+.5,xn(b.x1)-.5,yn(0),yn(b.length),2));
     gn.append('g').attr('transform',`translate(0,${NH-nm.b})`).call(gg=>axisB(gg,xn,8));
     gn.append('line').attr('x1',xn(obs)).attr('x2',xn(obs)).attr('y1',nm.t-12).attr('y2',NH-nm.b).attr('stroke',C.sc1).attr('stroke-width',2.5);
