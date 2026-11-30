@@ -4,18 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Course introduction · Practical statistics for biomedical researchers</title>
-<style>/*CSS*/</style>
+<style>/*CSS*/.fool{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.fool .card{display:flex;gap:16px;align-items:center;padding:12px 18px 12px 12px}
+.fool .card svg{flex:none;background:#fff;border-radius:10px}
+.fool .t{font-size:13px;letter-spacing:.1em;color:var(--pc2)}
+.fool .card h3{font-weight:400;font-size:21px;margin:2px 0 4px;color:var(--pc1)}
+.fool .card p{font-size:16px;line-height:1.35;margin:0;color:var(--ink2)}
+.quote{font-size:20px;line-height:1.45;color:var(--ink2);font-style:italic;margin:0}
+.quote span{display:block;font-style:normal;font-size:14px;letter-spacing:.1em;color:var(--muted);margin-top:4px}
+.free{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;letter-spacing:.1em;color:var(--muted)}
+.free i{display:block;height:8px;border-radius:4px;background:var(--pc2)}
+.sub{display:flex;align-items:center;gap:20px;margin:0 0 12px}
+.sub .btn{margin-left:auto}
+.sub p{font-size:24px;line-height:1.3;color:var(--ink);margin:0}
+.eq{display:flex;align-items:stretch;gap:8px}
+.eq .op{align-self:center}
+.eqp{flex:1;background:var(--wash);border-radius:14px;padding:12px 14px 10px}
+.eqp .t,.road .t{font-size:13px;letter-spacing:.1em;color:var(--pc2)}
+.eqp svg{display:block;margin:4px auto 0}
+.eqp p{font-size:16px;line-height:1.35;margin:2px 0 0;color:var(--ink2)}
+.eq .op{font-size:44px;color:var(--pop);width:28px;text-align:center}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.road h3{font-weight:400;font-size:22px;margin:2px 0 2px;color:var(--pc1)}
+.road p{font-size:16.5px;line-height:1.35;margin:0;color:var(--ink2)}
+</style>
 <style>
 .obj{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin-top:6px}
 .obj div{display:flex;gap:12px;align-items:flex-start;font-size:19px;line-height:1.38}
 .obj .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--pc2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:1px}
 .obj .d{font-size:12px;letter-spacing:.1em;color:var(--muted);display:block;margin-top:2px}
-.days{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
-.day{background:var(--wash);border-radius:14px;padding:16px 18px}
-.day h3{font-weight:400;font-size:24px;margin:0 0 4px;color:var(--pc1)}
-.day .tag{font-size:13px;letter-spacing:.12em;color:var(--pc2);text-transform:uppercase}
-.day .blk{margin-top:12px;font-size:17px;line-height:1.4;color:var(--ink2)}
-.day .blk b{font-weight:400;color:var(--ink);display:block;font-size:18px}
 .flow{display:flex;gap:10px;align-items:stretch;margin-top:10px}
 .flow .st{flex:1;background:var(--wash);border-radius:14px;padding:14px 16px;position:relative}
 .flow .st h3{font-weight:400;font-size:22px;margin:4px 0 6px;color:var(--pc1)}
@@ -30,14 +47,12 @@
 .idx{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:4px}
 .idx .col{background:var(--wash);border-radius:14px;padding:12px 14px}
 .idx h3{font-weight:400;font-size:20px;margin:0 0 2px;color:var(--pc1)}
+.idx .dt{display:block;font-family:inherit;font-size:12px;letter-spacing:.12em;color:var(--pc2);text-transform:uppercase;margin-bottom:2px}
 .idx .bl{font-size:12px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin:10px 0 4px}
 .idx a{display:flex;gap:8px;align-items:baseline;text-decoration:none;color:var(--ink);font-size:16.5px;line-height:1.3;padding:4px 6px;border-radius:8px}
 .idx a:hover{background:#fff;color:var(--pc2)}
 .idx a .k{font-size:12px;color:var(--pc2);flex:0 0 38px;letter-spacing:.04em}
 .idx .nbk{font-size:12.5px;color:var(--muted);padding:0 6px 4px 52px;font-family:Menlo,Consolas,monospace}
-.ds{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
-.ds .card h3{font-weight:400;font-size:21px;margin:2px 0 6px;color:var(--pc1)}
-.ds .card p{font-size:16px;line-height:1.4;margin:0 0 6px;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -76,6 +91,59 @@
   <aside class="notes">Press run a few times. The true difference in the full trial is about 5 mm, yet small studies flip between "significant" and "not significant", and the estimated difference jumps around. Then add 100 studies: only a minority are significant, although the effect is real. Everything in Day 1 explains this slide: sampling variability, confidence intervals, p-values, power. The rest of the course builds on it.</aside>
 </section>
 
+<!-- ============ 2b WHAT STATISTICS IS ============ -->
+<section class="slide" id="idea">
+  <h1>Statistics is <em>reasoning under uncertainty</em>.</h1>
+  <div class="sub"><p>A result is a fact about <b>one sample</b>, not about the world.</p><button class="btn" id="eqRun">↻ run the experiment again</button></div>
+  <div class="eq">
+    <div class="eqp"><span class="t">WHAT IS TRUE</span><svg id="eqTrue" width="300" height="175"></svg><p>What you want to know. Never observed.</p></div>
+    <div class="op">+</div>
+    <div class="eqp"><span class="t">NOISE</span><svg id="eqNoise" width="300" height="175"></svg><p>Animals, days, hands, batches. Always there.</p></div>
+    <div class="op">=</div>
+    <div class="eqp"><span class="t">WHAT YOU MEASURE</span><svg id="eqData" width="300" height="175"></svg><p>All you ever get, and different every time.</p></div>
+  </div>
+  <div class="road">
+    <div><span class="t">DAY 1</span><h3>Quantify the noise</h3><p>How far could this result be from the truth?</p></div>
+    <div><span class="t">DAY 2</span><h3>Model the signal</h3><p>Separate the effect from everything else that varies.</p></div>
+    <div><span class="t">DAY 3</span><h3>Decide and design</h3><p>Act on uncertain answers, and plan for better ones.</p></div>
+  </div>
+  <p class="callout" style="margin-top:16px"><b>The aim is not certainty.</b> It is to know <i>how</i> uncertain we are, and to say so.</p>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Why this course</span></div>
+  <aside class="notes">Link back to the hook: every run was a legitimate study, and every run gave a different answer. Read the equation left to right: there is a true difference between the groups (pink, as in the hook), there is noise, and what we measure is the sum. We only ever see the right-hand panel. Press "run again": the truth stays put, the noise and the data change. The truth could also be "no difference"; we do not know in advance, and that is the point. The three days map onto this: Day 1 quantifies the noise, Day 2 models the signal, Day 3 is about deciding and designing under uncertainty.</aside>
+</section>
+
+<!-- ============ 2c FOOLING OURSELVES ============ -->
+<section class="slide" id="fool">
+  <h1>Four ways to <em>fool yourself</em>.</h1>
+  <p class="quote">“The first principle is that you must not fool yourself, and you are the easiest person to fool.”<span>RICHARD FEYNMAN, 1974</span></p>
+  <div class="fool">
+    <div class="card"><svg id="fl1" width="170" height="110"></svg><div><span class="t">DAY 1 · FALSE POSITIVES</span><h3>Noise looks like signal</h3><p>Small samples produce striking differences by chance, even when there is no effect at all.</p></div></div>
+    <div class="card"><svg id="fl2" width="170" height="110"></svg><div><span class="t">DAY 1 · POWER</span><h3>“Not significant” ≠ no effect</h3><p>A small study misses a real effect most of the time. Absence of evidence is not evidence of absence.</p></div></div>
+    <div class="card"><svg id="fl3" width="170" height="110"></svg><div><span class="t">DAY 2 · FDR</span><h3>Many looks, one winner</h3><p>Test 20,000 genes and hundreds will “win” by luck, with their effects overstated.</p></div></div>
+    <div class="card"><svg id="fl4" width="170" height="110"></svg><div><span class="t">DAY 3 · DESIGN</span><h3>Counting cells, not mice</h3><p>3,000 cells from 3 mice are 3 replicates, not 3,000. Batches and repeated measures work the same way.</p></div></div>
+  </div>
+  <p class="callout" style="margin-top:18px"><b>None of these needs bad intent.</b> They happen to careful people with honest data. The defence is knowing the traps.</p>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Why this course</span></div>
+  <aside class="notes">Each card is a recurring failure that a later session takes apart. (1) Two groups drawn from the same population, yet the means differ: the pink line is the truth, no difference. (2) Three small studies of a real effect (pink): every interval crosses zero, so each is "not significant", yet the effect is there. This is the hook slide again. (3) Forty genes with no true effect; a couple still cross the significance line. (4) Many cells, but they cluster by mouse: the experimental unit is the mouse. Model assumptions (Day 2 diagnostics) are the fifth trap, worth mentioning in passing. Keep this slide non-judgemental: these are the default outcomes of working with noisy data, not signs of carelessness. Invite one or two participants to say which of the four they have seen in their own field.</aside>
+</section>
+
+<!-- ============ 2d DESIGN FIRST ============ -->
+<section class="slide" id="design">
+  <h1>Statistics <em>before</em> the experiment, not after.</h1>
+  <div class="flow">
+    <div class="st"><span class="t">BEFORE</span><h3>Design</h3><p>Question, experimental unit, sample size, randomisation, blocking. Every choice is still free.</p><div class="free"><i style="width:100%"></i></div></div>
+    <div class="ar">›</div>
+    <div class="st"><span class="t">DURING</span><h3>Run and record</h3><p>What you write down now (batches, dates, operators) decides which questions you can ask later.</p><div class="free"><i style="width:55%"></i></div></div>
+    <div class="ar">›</div>
+    <div class="st"><span class="t">AFTER</span><h3>Analysis</h3><p>We can describe what happened. We cannot undo a confounded design or add replicates that were never run.</p><div class="free"><i style="width:15%"></i></div></div>
+  </div>
+  <p class="tiny" style="margin:6px 0 0">BAR = HOW MUCH STILL CAN BE CHANGED</p>
+  <p class="quote" style="margin-top:22px">“To consult the statistician after an experiment is finished is often merely to ask him to conduct a post mortem examination. He can perhaps say what the experiment died of.”<span>R. A. FISHER, 1938</span></p>
+  <p class="callout" style="margin-top:20px;font-size:20px">Bring your statistics into the <b>planning</b>: that is why power and sample size come early on Day 1, and why Day 3 returns to the whole design.</p>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Why this course</span></div>
+  <aside class="notes">This is the most practical message of the course. Most irreparable problems are created at the bench, not at the computer: pseudoreplication, batch fully confounded with treatment, too few animals for the effect size. Day 1 introduces power so that sample-size questions are asked before the experiment; Day 3 returns to the whole design. Encourage people to talk to a statistician while planning, and to bring a draft design to the Day 3 open session.</aside>
+</section>
+
 <!-- ============ 3 OBJECTIVES ============ -->
 <section class="slide" id="objectives">
   <h1>By the end, you will be able to…</h1>
@@ -89,27 +157,18 @@
     <div><span class="n">4</span><span>See t-tests and ANOVA as linear models, and fit and interpret regressions with several predictors and interactions.<span class="d">DAY 2</span></span></div>
     <div><span class="n">8</span><span>Identify pseudoreplication, confounding and batch effects, and use blocking to improve an experiment.<span class="d">DAY 3</span></span></div>
   </div>
+  <p class="callout" style="margin-top:22px"><b>A course about judgement, not formulas.</b> Software and AI can compute almost anything; they cannot tell you whether the question and the design make sense.</p>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Learning objectives</span></div>
-  <aside class="notes">Eight objectives, roughly three per day. The emphasis is on interpretation and design decisions, not on memorising formulas or writing code. You will not leave as programmers; you will leave able to read an analysis critically, choose a sensible approach, and ask the right questions of a statistician or an AI.</aside>
+  <aside class="notes">Eight objectives: three each for Days 1 and 2, two for Day 3. The emphasis is on interpretation and design decisions, not on memorising formulas or writing code. You will not leave as programmers; you will leave able to read an analysis critically, choose a sensible approach, and ask the right questions of a statistician or an AI.</aside>
 </section>
 
-<!-- ============ 4 PROGRAMME ============ -->
-<section class="slide" id="programme">
-  <h1>Three days, <em>six blocks</em>.</h1>
-  <div class="days">
-    <div class="day"><span class="tag">Day 1 · 2 December</span><h3>Foundations of inference</h3>
-      <div class="blk"><b>Morning · From samples to conclusions</b>Sampling variability, confidence intervals, p-values and their misreadings</div>
-      <div class="blk"><b>Afternoon · Errors, power, choosing a test</b>False positives, power and sample size by simulation, parametric and rank-based tests</div></div>
-    <div class="day"><span class="tag">Day 2 · 3 December</span><h3>Statistical models</h3>
-      <div class="blk"><b>Morning · The linear model</b>Tests as linear models, adjustment and interactions, model diagnostics</div>
-      <div class="blk"><b>Afternoon · Beyond normal outcomes</b>Logistic regression, count models, RNA-seq differential expression and false discovery rate</div></div>
-    <div class="day"><span class="tag">Day 3 · 4 December</span><h3>Time, design, and your own analysis</h3>
-      <div class="blk"><b>Morning · Survival and experimental design</b>Censoring, Kaplan–Meier, log-rank, Cox; pseudoreplication, batches, blocking, randomisation</div>
-      <div class="blk"><b>Afternoon · Final project</b>A less-guided analysis in groups, short presentations, discussion and wrap-up</div></div>
-  </div>
-  <p class="small" style="margin-top:16px">Each day builds on the one before: Day 2's models reuse Day 1's uncertainty; Day 3 applies both to time-to-event data and to the design of the experiment itself.</p>
-  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Programme</span></div>
-  <aside class="notes">The order is deliberate: uncertainty first, then models, then survival (which is a regression model for time with censoring), then design, which ties everything together. The final project on Day 3 uses a dataset you will have met on Days 1 and 2.</aside>
+<!-- ============ 4 INDEX ============ -->
+<section class="slide" id="index">
+  <h1>Three days <em>at a glance</em>.</h1>
+  <div class="idx" id="idx"></div>
+  <p class="tiny" style="margin-top:8px">Click a lecture to open it. Each lecture has a matching hands-on notebook (shown in grey).</p>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Programme · index of slide decks</span></div>
+  <aside class="notes">The order is deliberate: uncertainty first, then models, then survival (which is a regression model for time with censoring), then design, which ties everything together. The Day 3 afternoon is an open session: bring your own data, a draft design or a question from your work. All decks are single HTML files that work offline: open them from the course folder on your laptop or USB stick. Arrow keys to navigate, N for speaker notes, F for fullscreen. Every deck ends with "Go deeper with AI" prompts for after the course.</aside>
 </section>
 
 <!-- ============ 5 SESSION RHYTHM ============ -->
@@ -124,10 +183,7 @@
     <div class="ar">›</div>
     <div class="st"><span class="t">ANY TIME</span><h3>4 · Go deeper with AI</h3><p>Three prompts per topic to explain, simulate, and apply it to your own work.</p></div>
   </div>
-  <div class="row" style="gap:28px;margin-top:22px">
-    <div class="col"><p class="callout" style="font-size:20px"><b>Predict before you run.</b> Every exercise asks for a guess first. Wrong guesses are the most useful part of the course.</p></div>
-    <div class="col"><p class="callout" style="font-size:20px"><b>You will not write code from scratch.</b> All code is provided; you change one marked line and interpret the result.</p></div>
-  </div>
+  <p class="callout" style="margin-top:22px"><b>You will not write code from scratch.</b> All code is provided; you change one marked line and interpret the result. Most notebooks also accept <b>your own CSV</b>.</p>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">How the course works</span></div>
   <aside class="notes">Stress pair work: the navigator's job is to predict and question, not to watch. Different pairs get different settings (sample size, seed, dataset), so the shared sheet adds up to a picture no single pair could produce alone: that's what the debrief is built around.</aside>
 </section>
@@ -188,28 +244,6 @@ print(f<span class="k">"📋 study_length = {study_length}: ..."</span>)</div>
   <aside class="notes">Mixing the roles is the usual trap: asking the code assistant to interpret results, or pasting code into a chatbot and running whatever comes back. Gemini sees your notebook, so it's good at code that fits it. The chatbot is better at explaining, questioning and critiquing. Both are confident when they're wrong, which is why each slide says "check". Day 1's choosing-a-test cards show the failure that remains common: the AI answers exactly the question you typed.</aside>
 </section>
 
-<!-- ============ 8 DATASETS ============ -->
-<section class="slide" id="datasets">
-  <h1>The data we'll <em>live with</em>.</h1>
-  <div class="ds">
-    <div class="card"><p class="tiny" style="margin:0">DAYS 1–3</p><h3>GBSG2</h3><p>German Breast Cancer Study Group trial: 686 patients. Tumour size and grade, lymph nodes, hormone receptors, hormone therapy, recurrence-free survival.</p></div>
-    <div class="card"><p class="tiny" style="margin:0">DAY 2</p><h3>Airway RNA-seq</h3><p>Airway smooth muscle cells from 4 donors, with and without dexamethasone (GEO GSE52778): about 19,000 genes.</p></div>
-    <div class="card"><p class="tiny" style="margin:0">EVERY DAY</p><h3>Simulated</h3><p>Data generated with known effects, so you can check whether a method recovers the truth (🎯 lines).</p></div>
-  </div>
-  <p class="callout" style="margin-top:20px;font-size:20px">Most notebooks also accept <b>your own CSV</b>: describe the columns once, and every cell adapts.</p>
-  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Datasets</span></div>
-  <aside class="notes">Real data keep the examples honest (skew, outliers, missing values, censoring); simulated data let us check methods against a known truth. Encourage participants to bring a small, de-identified dataset of their own for the "my_data" option and the Day 3 project discussion.</aside>
-</section>
-
-<!-- ============ 9 INDEX ============ -->
-<section class="slide" id="index">
-  <h1>The lectures: <em>index</em>.</h1>
-  <div class="idx" id="idx"></div>
-  <p class="tiny" style="margin-top:8px">Click a lecture to open it. Each lecture has a matching hands-on notebook (shown in grey).</p>
-  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Index of slide decks</span></div>
-  <aside class="notes">All decks are single HTML files that work offline: open them from the course folder on your laptop or USB stick. Arrow keys to navigate, N for speaker notes, F for fullscreen. Every deck ends with "Go deeper with AI" prompts for after the course.</aside>
-</section>
-
 <!-- ============ 10 BEFORE WE START ============ -->
 <section class="slide" id="checklist">
   <h1>Before we <em>start</em>.</h1>
@@ -249,7 +283,7 @@ print(f<span class="k">"📋 study_length = {study_length}: ..."</span>)</div>
   <div style="position:relative;margin-top:150px">
     <p style="margin:0 0 14px;color:var(--sc3);font-size:18px;letter-spacing:.14em">DAY 1 · TOPIC 1</p>
     <h1 style="font-size:72px">Let's start with <em>sampling variability</em>.</h1>
-    <p style="font-size:26px;color:rgba(255,255,255,.8);max-width:900px;margin:10px 0 0">Why did the studies on slide 2 disagree, and how much should we expect them to?</p>
+    <p style="font-size:26px;color:rgba(255,255,255,.8);max-width:900px;margin:10px 0 0">Why did the studies on the opening slide disagree, and how much should we expect them to?</p>
     <p style="margin:26px 0 0"><a id="nextLink" class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.6);text-decoration:none">Open the first lecture ›</a></p>
   </div>
   <div class="footer"><img src="__LOGO_NEG__" alt="GIMM" style="height:56px;margin-left:-14px"><span class="kicker">Next</span></div>
@@ -281,11 +315,11 @@ const DECKS=[
   {day:3,block:'Morning · Survival and design',k:'T2',t:'Experimental design',f:'day3/Day3_T2_experimental_design.html',u:'TGH2R9wtPw4r4FLFtxtUz8',nb:'Day3_HO2_experimental_design'}];
 const LOCAL=location.protocol==='file:';
 const href=d=>LOCAL?'../'+d.f:'https://claude.ai/artifact/'+d.u;
-(function(){const box=document.getElementById('idx'),names={1:'Day 1 · Foundations of inference',2:'Day 2 · Statistical models',3:'Day 3 · Time, design, your own analysis'};
+(function(){const box=document.getElementById('idx'),names={1:'<span class="dt">Day 1 · 2 December</span>Foundations of inference',2:'<span class="dt">Day 2 · 3 December</span>Statistical models',3:'<span class="dt">Day 3 · 4 December</span>Time, design, your own analysis'};
   [1,2,3].forEach(day=>{const col=document.createElement('div');col.className='col';col.innerHTML=`<h3>${names[day]}</h3>`;let blk='';
     DECKS.filter(d=>d.day===day).forEach(d=>{if(d.block!==blk){blk=d.block;col.insertAdjacentHTML('beforeend',`<div class="bl">${blk}</div>`)}
       col.insertAdjacentHTML('beforeend',`<a href="${href(d)}" target="_blank" rel="noopener"><span class="k">${d.k}</span><span>${d.t}</span></a><div class="nbk">${d.nb}</div>`)});
-    if(day===3)col.insertAdjacentHTML('beforeend','<div class="bl">Afternoon · Final project</div><div style="font-size:16.5px;padding:4px 6px;color:var(--ink2)">Group analysis of the lung data, presentations, wrap-up</div>');
+    if(day===3)col.insertAdjacentHTML('beforeend','<div class="bl">Afternoon · Open session</div><div style="font-size:16.5px;padding:4px 6px;color:var(--ink2)">Bring your own data, design or question: analysis clinic, discussion and wrap-up</div>');
     box.appendChild(col)});
   const nl=document.getElementById('nextLink');nl.href=href(DECKS[0]);nl.target='_blank';nl.rel='noopener'})();
 
@@ -314,6 +348,55 @@ hooks['hook']={init(){
   let id=0;const add=k=>{for(let i=0;i<k;i++)studies.push({...one(),id:id++});draw()};
   document.getElementById('hkRun').onclick=()=>add(1);document.getElementById('hkMany').onclick=()=>add(100);document.getElementById('hkReset').onclick=()=>{studies=[];g.selectAll('*').remove();draw()};
   add(1);
+}};
+
+/* ---- 2c fool: four static mini-plots (fixed seed, same picture every time) ---- */
+hooks['fool']={init(){
+  const W=170,H=110,r=mulberry32(11),nz=()=>randn(r);
+  const hl=(s,x1,x2,y,col,w=2.5,dash)=>s.append('line').attr('x1',x1).attr('x2',x2).attr('y1',y).attr('y2',y).attr('stroke',col).attr('stroke-width',w).attr('stroke-linecap','round').attr('stroke-dasharray',dash||null);
+  const vl=(s,x,y1,y2,col,w=1.5,dash)=>s.append('line').attr('x1',x).attr('x2',x).attr('y1',y1).attr('y2',y2).attr('stroke',col).attr('stroke-width',w).attr('stroke-dasharray',dash||null);
+  const dot=(s,x,y,col,rad=3.5,op=.85)=>s.append('circle').attr('cx',x).attr('cy',y).attr('r',rad).attr('fill',col).attr('opacity',op);
+  const lab=(s,x,y,t,cls='axlab',anc='middle')=>s.append('text').attr('class',cls).attr('x',x).attr('y',y).attr('text-anchor',anc).style('font-size','12px').text(t);
+  // 1 · same population, chance gap between sample means
+  {const s=d3.select('#fl1'),y=v=>58-v*12,A=[-1.6,-0.4,-1.1,0.3,-2.0,-0.9],B=[0.9,1.8,0.2,1.4,2.3,0.6];
+   hl(s,14,W-14,y(0),C.sc1,2,'5 4');lab(s,10,13,'truth: no difference','lbl pink','start');
+   [A,B].forEach((g,i)=>{const cx=50+i*70;g.forEach(v=>dot(s,cx+(r()-.5)*26,y(v),C.pc2));hl(s,cx-19,cx+19,y(mean(g)),C.pc1,3)});
+   lab(s,50,H-5,'group A');lab(s,120,H-5,'group B')}
+  // 2 · three small studies of a real effect, every CI crosses zero
+  {const s=d3.select('#fl2'),x=d3.scaleLinear().domain([-4,8]).range([14,W-14]),T=2.5,st=[[1.8,4.2],[3.4,4.6],[1.2,3.9]];
+   vl(s,x(0),14,H-22,C.pc1,1.2,'4 3');vl(s,x(T),14,H-22,C.sc1,2);
+   st.forEach(([e,h],i)=>{const yy=34+i*20;hl(s,x(e-h),x(e+h),yy,C.pop,2.5);dot(s,x(e),yy,C.pop,4,1)});
+   lab(s,x(0),H-8,'0');lab(s,x(T)+4,14,'true effect','lbl pink','start')}
+  // 3 · forty null genes, a couple cross the line
+  {const s=d3.select('#fl3'),y=d3.scaleLinear().domain([0,2.4]).range([H-18,10]),th=-Math.log10(0.05);
+   hl(s,10,W-10,y(th),C.pc1,1.2,'4 3');lab(s,W-10,y(2.4)+2,'p < 0.05','axlab','end');
+   const lp=d3.range(40).map(()=>Math.min(1.2,-Math.log10(Math.max(r(),.004))));lp[9]=1.9;lp[24]=1.55;
+   lp.forEach((v,i)=>dot(s,14+i*(W-28)/39,y(v),v>th?C.pc2:C.pop,3,v>th?1:.8));
+   lab(s,W/2,H-4,'40 genes, no true effect')}
+  // 4 · many cells, three mice
+  {const s=d3.select('#fl4'),y=v=>50-v*14,M=[-0.7,0.6,-0.1];
+   M.forEach((m,i)=>{const cx=35+i*50;for(let j=0;j<26;j++)dot(s,cx+(r()-.5)*28,y(m+nz()*.45),C.pop,2,.7);dot(s,cx,y(m),C.pc2,6,1);lab(s,cx,H-6,`mouse ${i+1}`)})}
+}};
+
+/* ---- 2b idea: what is true + noise = what you measure ---- */
+hooks['idea']={init(){
+  const W=300,H=175,m={t:12,b:26},n=12,TRUE=[10,14],SD=2.4;
+  const xg=d3.scalePoint().domain([0,1]).range([85,215]),yd=d3.scaleLinear().domain([2,22]).range([H-m.b,m.t]),yn=d3.scaleLinear().domain([-8,8]).range([H-m.b,m.t]);
+  const base=(svg,y0)=>{svg.append('line').attr('x1',20).attr('x2',W-20).attr('y1',y0).attr('y2',y0).attr('stroke',C.line);
+    ['control','treated'].forEach((s,i)=>svg.append('text').attr('class','axlab').attr('x',xg(i)).attr('y',H-4).attr('text-anchor','middle').style('font-size','14px').text(s))};
+  const bar=(g,x,y,col,w=3)=>g.append('line').attr('x1',x-34).attr('x2',x+34).attr('y1',y).attr('y2',y).attr('stroke',col).attr('stroke-width',w).attr('stroke-linecap','round');
+  const sT=d3.select('#eqTrue'),sN=d3.select('#eqNoise'),sD=d3.select('#eqData');
+  base(sT,H-m.b);base(sD,H-m.b);base(sN,H-m.b);
+  sN.append('line').attr('x1',30).attr('x2',W-30).attr('y1',yn(0)).attr('y2',yn(0)).attr('stroke',C.pop).attr('stroke-dasharray','4 4');
+  TRUE.forEach((v,i)=>bar(sT,xg(i),yd(v),C.sc1,4));
+  sT.append('text').attr('class','lbl pink').attr('x',W/2).attr('y',m.t+8).attr('text-anchor','middle').style('font-size','14px').text('difference: unknown');
+  const gN=sN.append('g'),gD=sD.append('g');
+  function draw(){const pts=[];for(let i=0;i<2;i++)for(let j=0;j<n;j++)pts.push({g:i,e:randn()*SD,jx:(R()-.5)*44});
+    gN.selectAll('*').remove();gD.selectAll('*').remove();
+    gN.selectAll('circle').data(pts).join('circle').attr('r',4).attr('cx',d=>xg(d.g)+d.jx).attr('cy',d=>yn(d.e)).attr('fill',C.pop).attr('opacity',.85);
+    gD.selectAll('circle').data(pts).join('circle').attr('r',4).attr('cx',d=>xg(d.g)+d.jx).attr('cy',d=>yd(TRUE[d.g]+d.e)).attr('fill',C.pc2).attr('opacity',.8);
+    [0,1].forEach(i=>bar(gD,xg(i),yd(TRUE[i]+mean(pts.filter(d=>d.g===i).map(d=>d.e))),C.pc1,3))}
+  document.getElementById('eqRun').onclick=draw;draw();
 }};
 
 startDeck(hooks);
