@@ -53,6 +53,12 @@
 .idx a:hover{background:#fff;color:var(--pc2)}
 .idx a .k{font-size:12px;color:var(--pc2);flex:0 0 38px;letter-spacing:.04em}
 .idx .nbk{font-size:12.5px;color:var(--muted);padding:0 6px 4px 52px;font-family:Menlo,Consolas,monospace}
+.purpose{display:flex;flex-direction:column;gap:22px;margin-top:26px}
+.purpose .q{display:flex;gap:22px;align-items:flex-start}
+.purpose .n{flex:0 0 52px;height:52px;border-radius:50%;background:var(--pc2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin-top:2px}
+.purpose h3{font-weight:400;font-size:32px;line-height:1.25;margin:0 0 6px;color:var(--pc1)}
+.purpose p{font-size:21px;line-height:1.4;margin:0;color:var(--ink2);max-width:980px}
+.purpose .d{font-size:13px;letter-spacing:.12em;color:var(--muted);margin-left:10px}
 </style>
 </head>
 <body>
@@ -72,6 +78,18 @@
   </div>
   <div class="footer"><img src="__LOGO_NEG__" alt="GIMM" style="height:56px;margin-left:-14px"><span class="kicker">Course introduction</span></div>
   <aside class="notes">Welcome. Quick round of introductions if the group is small: name, lab, and one analysis you are working on or worried about. Keep a note of the analyses mentioned; they make good examples throughout the three days and for the "apply it to my work" prompts.</aside>
+</section>
+
+<!-- ============ 1b PURPOSE OF STATISTICS ============ -->
+<section class="slide" id="purpose">
+  <h1>What is statistics <em>for</em>?</h1>
+  <div class="purpose">
+    <div class="q"><span class="n">1</span><div><h3>How certain are we about the things we measure?</h3><p>Every measurement carries noise. Confidence intervals and p-values put a number on how certain we are about a measurement.<span class="d">DAY 1</span></p></div></div>
+    <div class="q"><span class="n">2</span><div><h3>What can those measurements tell us about the population versus the sample?</h3><p>We observe a sample but care about the population. How can we say something about the population from the sample?<span class="d">DAYS 1–2</span></p></div></div>
+    <div class="q"><span class="n">3</span><div><h3>How can we design experiments that allow us to draw conclusions from the experiment?</h3><p>Sample size, randomisation and blocking are chosen before the data exist, and they decide which conclusions are possible.<span class="d">DAYS 1 &amp; 3</span></p></div></div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Why this course</span></div>
+  <aside class="notes">Set the frame before the hook. Three questions organise the whole course. (1) Certainty: any number we measure is one draw from a noisy process, so we need to say how uncertain it is (Day 1: sampling variability, confidence intervals, p-values). (2) Sample versus population: the data in front of us are a sample; the claim we want to make is about the population or the mechanism. Inference connects the two, and regression models (Day 2) are how we separate the effect we care about from everything else that varies. (3) Design: the strength of a conclusion is largely fixed before the experiment is run, through sample size, randomisation, blocking and the choice of experimental unit (power on Day 1, full design on Day 3). The next slide shows question 1 in action.</aside>
 </section>
 
 <!-- ============ 2 HOOK ============ -->
@@ -201,7 +219,7 @@ km = KaplanMeierFitter().fit(observed, event)
 print(f<span class="k">"KM median = {km.median_survival_time_:.1f}"</span>)
 print(f<span class="k">"📋 study_length = {study_length}: ..."</span>)</div>
       <div class="nbmd" style="margin-top:8px">✅ <b>Concept check</b> · ▸ <i>Show answer</i></div>
-      <p class="small" style="margin:10px 0 0">Open from the link we share, then <b>File › Save a copy in Drive</b> so your changes are kept. Run cells top to bottom with <b>Shift + Enter</b>.</p>
+      <p class="small" style="margin:10px 0 0">Course repository: <b><a href="https://github.com/ADAorg/LS4Future_stats_course" target="_blank" rel="noopener" style="color:var(--pc2)">https://github.com/ADAorg/LS4Future_stats_course</a></b><br>Open a notebook from there, then <b>File › Save a copy in Drive</b> so your changes are kept. Run cells top to bottom with <b>Shift + Enter</b>.</p>
     </div>
     <div class="col" style="flex:1">
       <table class="legend" style="border-collapse:collapse;width:100%">
