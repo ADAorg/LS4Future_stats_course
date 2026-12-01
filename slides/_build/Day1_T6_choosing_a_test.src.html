@@ -19,6 +19,9 @@
 .ptab td.right{color:var(--pc2);font-weight:600}
 .ptab td.bad{color:var(--muted)}
 .tree-node{cursor:pointer}
+.tri div{display:flex;gap:12px;align-items:flex-start;font-size:16.5px;line-height:1.38;color:var(--ink2);margin-bottom:9px}
+.tri b{color:var(--ink)}
+.tri .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--pc2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px}
 .fband{background:var(--wash);border-radius:14px;padding:12px 24px;display:flex;align-items:baseline;gap:26px;flex-wrap:wrap}
 .fband .f{font-size:28px;color:var(--ink)}
 .fband .hl{color:var(--pc2)} .fband .hl2{color:var(--sc1)}
@@ -80,6 +83,32 @@
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · how the t-test works</span></div>
   <aside class="notes">Every t-test has the same shape: the difference you care about, divided by how much that difference would wobble from study to study (its standard error, Topic 1). A big t means the signal stands well above the noise; the t distribution with the right degrees of freedom turns t into a p-value. The versions differ only in how they estimate the noise. Student's t-test pools the two SDs into one, which assumes both groups are equally variable. Welch's keeps each group's own SD and adjusts the degrees of freedom. Here the small treated group is five times as variable; pooling lets the 12 tight controls dominate, so Student underestimates the noise: p = 0.02 versus 0.13 for Welch. When the SDs are similar the two agree, so Welch costs almost nothing: it is the default in R and in our notebooks. The paired t-test is the same idea applied to within-subject differences, which removes the subject-to-subject variation (card 2).</aside>
+</section>
+
+<!-- ============ 2'a ANOVA ============ -->
+<section class="slide" id="anova">
+  <h1>ANOVA: three or more <em>groups</em>.</h1>
+  <div class="fband">
+    <span class="f"><i>F</i> = <span class="hl">variation between group means</span> ÷ <span class="hl2">variation within groups</span></span>
+    <span class="nt">large F: the means differ more than noise would explain</span>
+  </div>
+  <div class="row" style="gap:26px;margin-top:8px">
+    <div class="col" style="flex:0 0 560px">
+      <div class="controls" style="margin:0"><div class="seg" id="anSp"><span class="lab">Spread within groups</span></div></div>
+      <svg id="anSvg" width="560" height="320"></svg>
+      <p class="tiny" style="margin:0">Tumour volume (mm³), illustrative: 8 mice per dose. The group means are the same in both versions.</p>
+    </div>
+    <div class="col">
+      <table class="ptab" id="anTab" style="width:100%;font-size:17px"></table>
+      <ul class="clean" style="margin:10px 0 0">
+        <li style="font-size:16px;line-height:1.38"><b>Why not three t-tests?</b> Three comparisons at 5% each give up to a 14% chance of a false positive (Topic 4). ANOVA asks one question: are <i>all</i> the means equal?</li>
+        <li style="font-size:16px;line-height:1.38"><b>A small p says "not all equal", not which ones.</b> Follow up with post-hoc comparisons (e.g. Tukey).</li>
+        <li style="font-size:16px;line-height:1.38"><b>Assumes</b> independent observations, roughly normal groups and similar spreads (Welch's ANOVA if not). Rank version: Kruskal–Wallis.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · how ANOVA works</span></div>
+  <aside class="notes">ANOVA is the t-test's idea extended to three or more groups. Signal: how far the group means (dark bars) sit from the overall mean (dashed line), the purple segments. Noise: how far individual mice sit from their own group mean, the pink segments. F is the ratio of the two, each scaled by its degrees of freedom (the "mean squares" in the table). Toggle the spread: the group means are identical, yet with small spread F is huge and with large spread F is unconvincing. Same logic as the t-test: signal relative to noise. With two groups, ANOVA gives exactly the same p as Student's t-test (F = t²). Why one test instead of three t-tests: each extra test is another chance of a false positive (Topic 4, with 3 tests at 5%: 1 − 0.95³ ≈ 14%). A significant F only says the means are not all equal; post-hoc comparisons such as Tukey's say which pairs differ while controlling the error rate. Day 2 shows ANOVA as a linear model.</aside>
 </section>
 
 <!-- ============ 2'' PROPORTIONS ============ -->
@@ -277,17 +306,43 @@
 <!-- ============ 8 CARD 5 ============ -->
 <section class="slide" id="card5">
   <h1>Card 5 · The trap: <em>unfinished</em> stories.</h1>
-  <p class="cardq">Do patients with hormonal therapy stay recurrence-free longer? <code>time</code> is days to recurrence <em>or to the last follow-up visit</em>.</p>
+  <p class="cardq">A new therapy was introduced 3 years ago. Do its patients stay recurrence-free longer than patients on the old therapy? <code>time</code> = years to recurrence <em>or to the last check-up</em>. Simulated, so we know the truth.</p>
   <div class="row" style="gap:24px">
     <div class="col" style="flex:1.7"><svg id="c5Svg" width="720" height="400"></svg></div>
     <div class="col" style="flex:1">
+      <div class="controls" style="margin-bottom:2px"><div class="seg" id="c5Tr"><span class="lab">Truth</span></div></div>
       <div class="controls"><div class="seg" id="c5T"></div></div>
       <div class="stat"><span class="k">p-VALUE</span><span class="big-p" id="c5P">–</span></div>
       <div class="verdict" id="c5V"><span class="small">Choose a test.</span></div>
     </div>
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · card 5 · built-in AI failure point · preview of Day 3</span></div>
-  <aside class="notes">More than half the patients were still recurrence-free when follow-up ended (open circles): we only know their time is longer than recorded. A t-test or Mann–Whitney treats every open circle as if the recurrence happened that day. Kaplan–Meier curves and the log-rank test use each patient only while we actually know their status. Here the p-values happen to agree on direction, but they answer different questions, and with heavier censoring they can disagree badly. Discussion question 3: even with the right test, Hands-on 3 showed these groups differ in age and menopausal status, so the log-rank difference is not a clean treatment effect. Day 3.</aside>
+  <aside class="notes">The point of this card is not survival analysis (that's Day 3) but why the familiar tests fail on time-to-event data. Start with Truth = "No difference" and click Welch: a tiny p-value, saying new-therapy patients recur sooner. They don't; they have simply been followed for at most 3 years, so their recorded times are short and most are still recurrence-free (open circles). Every open circle is a patient whose true time is longer than recorded, and the t-test treats it as a recurrence on the day of the last check-up. Mann–Whitney: same. "Drop the censored": keeps only early recurrences, and the new-therapy group only had time for early ones, so it's still biased. Kaplan–Meier, shown only as a preview: the curves overlap, as they should. Then switch Truth to "New therapy works": the naive tests still say the new therapy is worse, the opposite of the truth, while Kaplan–Meier shows it is better. This is exactly what happens when a new treatment is compared with historical controls by "average time to event". The AI prompt doesn't mention that follow-up ended before many recurrences happened; ask whether your AI asked.</aside>
+</section>
+
+<!-- ============ 8b WHY CENSORING BREAKS THE USUAL TESTS ============ -->
+<section class="slide" id="whycens">
+  <h1>Why ordinary tests fail: <em>unfinished</em> times.</h1>
+  <div class="row" style="gap:30px">
+    <div class="col" style="flex:0 0 520px">
+      <p class="kicker" style="margin:0 0 2px">What we see vs what is true</p>
+      <svg id="wcPat" width="520" height="150"></svg>
+      <div class="tri" style="margin-top:8px">
+        <div><span class="n">1</span><span><b>An unfinished time is a minimum, not a value.</b> "Recurrence-free at the 2-year check-up" means <i>more than</i> 2 years. A t-test or Mann–Whitney reads it as "recurred at 2 years", so times come out too short.</span></div>
+        <div><span class="n">2</span><span><b>How much too short depends on follow-up, not on the patients.</b> Stop the study earlier and the average shrinks (right). Groups followed for different lengths look different even when they are not.</span></div>
+        <div><span class="n">3</span><span><b>Dropping the unfinished patients doesn't fix it.</b> It keeps only those who recurred early, and short follow-up leaves only early recurrences to count.</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="controls" style="margin-top:0"><span class="seg"><span class="lab">Study stops after</span></span>
+        <input type="range" id="wcSl" min="1" max="12" step="1" value="3" style="width:200px;accent-color:#9933ff"><span class="num" id="wcF" style="font-size:20px;min-width:70px"></span></div>
+      <svg id="wcSvg" width="570" height="330"></svg>
+      <p class="small" id="wcMsg" style="margin:4px 0 0;font-size:16px"></p>
+    </div>
+  </div>
+  <p class="callout" style="margin-top:6px;font-size:18px">Time-to-event data need methods that use each patient <b>only while we know their status</b>: Kaplan–Meier, log-rank and Cox regression (Day 3).</p>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · card 5 · why the usual tests fail</span></div>
+  <aside class="notes">This is the "why" behind card 5. Left: four patients. The solid line is what we observe; the dotted line is the part of their story we never see, because the study ended or they haven't come back yet. For three of them the recorded time is only a lower bound. A t-test or Mann–Whitney has no way to know that, so it treats every last check-up as the event. Right: the same 300 simulated patients (true median time to recurrence 4 years, true mean 5.6 years in this sample), analysed as if the study had stopped after 1, 2, … 12 years, with patients recruited evenly over the study. Drag the slider: the average recorded time, which is the number a t-test compares, depends almost entirely on how long the study ran. It never reaches the truth, because some patients always remain unfinished. So comparing two groups with different follow-up compares their follow-up. Dropping the unfinished patients is not a fix: it keeps only short times, more so the shorter the follow-up. Kaplan–Meier and log-rank use each patient for exactly as long as we know their status, and stop counting them after that: Day 3.</aside>
 </section>
 
 <!-- ============ 9 SUMMARY ============ -->
@@ -298,7 +353,7 @@
       <table class="ptab" id="sumTab"></table>
     </div>
     <div class="col" style="flex:1">
-      <p class="small" style="margin-top:0">In cards 2, 3 and 4 the choice of test moves p across 0.05, in both directions.</p>
+      <p class="small" style="margin-top:0">In cards 2, 3 and 4 the choice of test moves p across 0.05, in both directions. In card 5 the wrong tests find an overwhelming "difference" that does not exist.</p>
       <p class="callout" style="margin-top:16px">Choosing the test <em>after</em> seeing the p-values is p-hacking, even when each test is "valid" on its own.</p>
       <p class="small" style="margin-top:16px">Write the analysis plan first: outcome, test, and what you will do with skewed or censored data.</p>
     </div>
@@ -370,14 +425,26 @@ const CARD = {
   c2:{before:[645,93,450,332,346,374,158,372,296,799],after:[552,74,378,272,278,312,141,313,266,676]},
   c3:{table:[[1,9],[6,4]]},
   c4:{controls:[5.5,3.8,4.1,1.5,12.3,8.9,4.2,7.4],patients:[82.9,9.1,19.6,10.3,10.2,8.1,15.1,11.4]},
-  c5:(()=>{const y=[],n=[];DATA.time.forEach((t,i)=>(DATA.horTh[i]?y:n).push({t,e:DATA.cens[i]}));return{y,n}})()
+  c5:null   // simulated below (C5)
 };
+/* card 5: simulated follow-up trap (as in the notebook). 150 patients per therapy; old therapy: surgery over 6 years,
+   2-8 years of follow-up; new therapy: introduced 3 years ago, 0-3 years of follow-up. Median time to recurrence 4 years,
+   or 10 years on the new therapy if it works. The same simulated patients are used for both truths. */
+const C5 = (()=>{const n=150,ln2=Math.log(2);
+  const sim=(seed,works)=>{const r=mulberry32(seed),e=()=>-Math.log(1-r());
+    const old=d3.range(n).map(()=>{const T=e()*4/ln2,F=2+6*r();return{t:Math.min(T,F),e:T<=F?1:0}});
+    const nw=d3.range(n).map(()=>{const T=e()*(works?10:4)/ln2,F=3*r();return{t:Math.min(T,F),e:T<=F?1:0}});return{old,nw}};
+  const lr=d=>logRank(d.nw.map(q=>q.t),d.nw.map(q=>q.e),d.old.map(q=>q.t),d.old.map(q=>q.e)).p;
+  let s=1;while(!(lr(sim(s,false))>0.3&&lr(sim(s,true))<0.01))s++;   // a seed where the right method recovers both truths
+  return{none:sim(s,false),works:sim(s,true)}})();
+const c5p=d=>{const tN=d.nw.map(q=>q.t),tO=d.old.map(q=>q.t),eN=d.nw.filter(q=>q.e).map(q=>q.t),eO=d.old.filter(q=>q.e).map(q=>q.t);
+  return{welch:welch(tN,tO).p,mw:mannWhitney(tN,tO).p,drop:welch(eN,eO).p,km:logRank(tN,d.nw.map(q=>q.e),tO,d.old.map(q=>q.e)).p}};
 const PV = {
   c1:{welch:welch(CARD.c1.pre,CARD.c1.post).p, mw:mannWhitney(CARD.c1.pre,CARD.c1.post).p, paired:null},
   c2:{welch:welch(CARD.c2.before,CARD.c2.after).p, paired:pairedT(CARD.c2.before,CARD.c2.after).p, wilcoxon:wilcoxonSR(CARD.c2.before,CARD.c2.after).p},
   c3:{chi:chi2Plain(CARD.c3.table).p, fisher:fisher2x2(CARD.c3.table)},
   c4:{welch:welch(CARD.c4.controls,CARD.c4.patients).p, mw:mannWhitney(CARD.c4.controls,CARD.c4.patients).p, log:welch(CARD.c4.controls.map(Math.log),CARD.c4.patients.map(Math.log)).p},
-  c5:(()=>{const Y=CARD.c5.y,N=CARD.c5.n;return{welch:welch(Y.map(d=>d.t),N.map(d=>d.t)).p, mw:mannWhitney(Y.map(d=>d.t),N.map(d=>d.t)).p, logrank:logRank(Y.map(d=>d.t),Y.map(d=>d.e),N.map(d=>d.t),N.map(d=>d.e)).p}})()
+  c5:c5p(C5.none)
 };
 /* ---- 2' t-test: Student vs Welch on illustrative data ---- */
 hooks['ttest']={init(){
@@ -406,6 +473,37 @@ hooks['ttest']={init(){
     <tr><td><i>t</i> = ${Math.round(d)} ÷ SE</td><td>${r(tS)}</td><td>${r(w.t)}</td></tr>
     <tr><td>df</td><td>${dfS} <small>(n₁ + n₂ − 2)</small></td><td>${fmt1(w.df)} <small>(adjusted)</small></td></tr>
     <tr><td>p</td><td class="bad">${f(pS)}</td><td class="right">${f(w.p)}</td></tr>`;
+}};
+
+/* ---- 2'a ANOVA: same group means, small or large spread within groups ---- */
+hooks['anova']={init(){
+  const G=[['Control',300,C.pop],['Low dose',250,C.pc2],['High dose',190,C.sc1]],n=8;
+  const z=[-1.4,-.8,-.4,-.1,.2,.5,.9,1.1];const zm=mean(z),zs=sdS(z),Z=z.map(v=>(v-zm)/zs);   // exactly mean 0, SD 1
+  const W=560,H=320,m={l:56,r:16,t:14,b:30},svg=d3.select('#anSvg'),g=svg.append('g');
+  const x=d3.scaleBand().domain(G.map(q=>q[0])).range([m.l,W-m.r]).padding(.35);
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(gg=>gg.call(d3.axisBottom(x).tickSize(0).tickPadding(8)).attr('class','axis'));
+  const yax=svg.append('g').attr('transform',`translate(${m.l},0)`);
+  function draw(sd){
+    const data=G.map(([lab,mu,col])=>({lab,col,mu,v:Z.map(q=>mu+sd*q)})),all=data.flatMap(d=>d.v),gm=mean(all);
+    const y=d3.scaleLinear().domain([40,460]).range([H-m.b,m.t]);
+    yax.call(gg=>axisL(gg,y,6,W-m.l-m.r));g.selectAll('*').remove();
+    g.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(gm)).attr('y2',y(gm)).attr('stroke',C.pc1).attr('stroke-width',1.5).attr('stroke-dasharray','5 4');
+    g.append('text').attr('class','lbl').attr('x',W-m.r).attr('y',y(gm)-6).attr('text-anchor','end').style('font-size','13px').text('overall mean');
+    data.forEach((d,gi)=>{const cx=x(d.lab)+x.bandwidth()/2,ord=shuffled(d3.range(n),mulberry32(5+gi));
+      d.v.forEach((v,i)=>{const px=cx-30+ord[i]*60/(n-1);
+        g.append('line').attr('x1',px).attr('x2',px).attr('y1',y(v)).attr('y2',y(d.mu)).attr('stroke',C.sc1).attr('stroke-opacity',.35).attr('stroke-width',1.5);
+        g.append('circle').attr('cx',px).attr('cy',y(v)).attr('r',4.5).attr('fill',d.col).attr('opacity',.9)});
+      g.append('line').attr('x1',cx-42).attr('x2',cx+42).attr('y1',y(d.mu)).attr('y2',y(d.mu)).attr('stroke',C.pc1).attr('stroke-width',3);
+      g.append('line').attr('x1',cx+48).attr('x2',cx+48).attr('y1',y(gm)).attr('y2',y(d.mu)).attr('stroke',C.pc2).attr('stroke-width',4).attr('stroke-linecap','round')});
+    const k=G.length,N=k*n,ssb=d3.sum(data,d=>n*(d.mu-gm)**2),ssw=d3.sum(data,d=>d3.sum(d.v,v=>(v-d.mu)**2));
+    const msb=ssb/(k-1),msw=ssw/(N-k),F=msb/msw,p=fSF(F,k-1,N-k),f0=d3.format(',.0f');
+    document.getElementById('anTab').innerHTML=`<tr><th></th><th>df</th><th>mean square</th></tr>
+      <tr><td><span style="color:var(--pc2)">Between</span> group means</td><td>${k-1}</td><td>${f0(msb)}</td></tr>
+      <tr><td><span style="color:var(--sc1)">Within</span> groups</td><td>${N-k}</td><td>${f0(msw)}</td></tr>
+      <tr><td><i>F</i> = between ÷ within</td><td></td><td class="right">${fmt1(F)}</td></tr>
+      <tr><td>p</td><td></td><td class="right">${fmtP(p)}</td></tr>`;
+  }
+  segButtons('anSp',[[30,'Small'],[90,'Large']],30,draw);draw(30);
 }};
 
 /* ---- 2'' proportions: chi-square (expected counts) and Fisher (all splits) ---- */
@@ -452,7 +550,7 @@ hooks['tree']={init(){
     Mq:{x:250,y:200,w:290,t:'Same subjects measured twice?',q:1},
     P:{x:95,y:300,w:190,t:'Paired t-test',s:'or Wilcoxon signed-rank',leaf:1},
     Mq2:{x:335,y:300,w:240,t:'Small, skewed or outliers?',q:1},
-    W:{x:250,y:400,w:170,t:'Welch t-test',leaf:1},MW:{x:500,y:400,w:220,t:'Mann–Whitney',s:'or t-test on log scale',leaf:1},
+    W:{x:230,y:400,w:200,t:'Welch t-test',s:'3+ groups: ANOVA',leaf:1},MW:{x:480,y:400,w:250,t:'Mann–Whitney',s:'or log scale · 3+ groups: Kruskal–Wallis',leaf:1},
     Yq:{x:650,y:200,w:240,t:'Expected counts below 5?',q:1},
     F:{x:610,y:300,w:150,t:"Fisher's exact",leaf:1},CH:{x:780,y:300,w:140,t:'Chi-square',leaf:1},
     Tq:{x:990,y:200,w:260,t:'Some without the event yet?',s:'(censored)',q:1},
@@ -587,47 +685,90 @@ hooks['card4']={init(){
 
 /* ---- 8 card 5 ---- */
 hooks['card5']={init(){
-  const W=720,H=400,svg=d3.select('#c5Svg');const {y:Y,n:Nn}=CARD.c5;
-  const cens=1-d3.mean(DATA.cens);
-  // left: 24 example timelines
-  const r=mulberry32(21);const pick=(a,k)=>d3.range(k).map(()=>a[Math.floor(r()*a.length)]);
-  const ex=[...pick(Y,12).map(d=>({...d,g:1})),...pick(Nn,12).map(d=>({...d,g:0}))].sort((a,b)=>a.g-b.g||a.t-b.t);
-  const xT=d3.scaleLinear().domain([0,2700]).range([20,320]);const yT=d3.scaleBand().domain(d3.range(ex.length)).range([30,H-50]).padding(.3);
+  const W=720,H=400,XM=8,svg=d3.select('#c5Svg');let truth='none',test=null;
+  // left: 12 example patients per therapy (timelines); right: what each analysis "sees" as recurrence-free curves
+  const xT=d3.scaleLinear().domain([0,XM]).range([20,320]),yT=d3.scaleBand().domain(d3.range(24)).range([30,H-50]).padding(.3);
   svg.append('text').attr('class','lbl').attr('x',20).attr('y',16).text('24 example patients');
-  const tl=svg.append('g');
-  tl.selectAll('line').data(ex).join('line').attr('x1',xT(0)).attr('x2',d=>xT(d.t)).attr('y1',(d,i)=>yT(i)+yT.bandwidth()/2).attr('y2',(d,i)=>yT(i)+yT.bandwidth()/2).attr('stroke',d=>d.g?C.pc2:C.pop).attr('stroke-width',2.5);
-  const ends=tl.selectAll('circle').data(ex).join('circle').attr('cx',d=>xT(d.t)).attr('cy',(d,i)=>yT(i)+yT.bandwidth()/2).attr('r',5).attr('stroke',C.sc1).attr('stroke-width',2);
   svg.append('g').attr('transform',`translate(0,${H-46})`).call(g=>g.call(d3.axisBottom(xT).ticks(4).tickSize(4)).attr('class','axis'));
-  svg.append('text').attr('class','axlab').attr('x',170).attr('y',H-10).attr('text-anchor','middle').text('days since surgery');
-  const lg=svg.append('g').attr('transform',`translate(20,${H+22})`);
-  // right: KM
-  const xk=d3.scaleLinear().domain([0,2700]).range([380,W-10]),yk=d3.scaleLinear().domain([0,1]).range([H-50,30]);
-  const km=svg.append('g');
-  km.append('text').attr('class','lbl').attr('x',380).attr('y',16).text('Kaplan–Meier: recurrence-free');
+  svg.append('text').attr('class','axlab').attr('x',170).attr('y',H-10).attr('text-anchor','middle').text('years since surgery');
+  const tl=svg.append('g');
+  [[0,'old therapy',C.ink2],[12,'new therapy',C.pc2]].forEach(([i,t,c])=>svg.append('text').attr('class','lbl').attr('x',xT(XM)).attr('y',yT(i)+yT.bandwidth()/2+4).attr('text-anchor','end').style('font-size','13px').style('fill',c).text(t));
+  const xk=d3.scaleLinear().domain([0,XM]).range([380,W-10]),yk=d3.scaleLinear().domain([0,1]).range([H-50,30]);
+  const km=svg.append('g'),kmTitle=km.append('text').attr('class','lbl').attr('x',380).attr('y',16);
   km.append('g').attr('transform',`translate(380,0)`).call(g=>g.call(d3.axisLeft(yk).ticks(5).tickFormat(d3.format('.0%')).tickSize(4)).attr('class','axis'));
   km.append('g').attr('transform',`translate(0,${H-46})`).call(g=>g.call(d3.axisBottom(xk).ticks(4).tickSize(4)).attr('class','axis'));
-  const step=pts=>{let d=`M${xk(0)},${yk(1)}`;pts.forEach(([t,s],i)=>{if(i)d+=`H${xk(t)}V${yk(s)}`});return d+`H${xk(2700)}`};
-  const kY=kaplanMeier(Y.map(d=>d.t),Y.map(d=>d.e)),kN=kaplanMeier(Nn.map(d=>d.t),Nn.map(d=>d.e));
-  // naive curves: every time treated as an event
-  const kYn=kaplanMeier(Y.map(d=>d.t),Y.map(()=>1)),kNn=kaplanMeier(Nn.map(d=>d.t),Nn.map(()=>1));
-  const pY=km.append('path').attr('fill','none').attr('stroke',C.pc2).attr('stroke-width',2.5),pN=km.append('path').attr('fill','none').attr('stroke',C.ink2).attr('stroke-width',2.5);
-  const kl=km.append('g').attr('transform',`translate(${xk(1550)},${yk(.97)})`);
-  [[C.pc2,'therapy'],[C.ink2,'no therapy']].forEach(([c,t],i)=>{kl.append('line').attr('x2',22).attr('y1',i*20).attr('y2',i*20).attr('stroke',c).attr('stroke-width',2.5);kl.append('text').attr('class','lbl').attr('x',28).attr('y',i*20+5).style('font-size','14px').text(t)});
-  const note=svg.append('text').attr('class','lbl pink').style('font-size','14px');note.attr('text-anchor','end');note.append('tspan').attr('x',xk(2650)).attr('y',yk(.8));note.append('tspan').attr('x',xk(2650)).attr('dy',18);
-  function view(k){const naive=k!=='logrank';
-    ends.transition().duration(500).attr('fill',d=>(naive||d.e)?C.sc1:'#fff');
-    pY.transition().duration(700).attr('d',step(naive?kYn:kY));pN.transition().duration(700).attr('d',step(naive?kNn:kN));
-    const last=(a)=>a[a.length-1][1];
-    const ts=note.selectAll('tspan').nodes();d3.select(ts[0]).text(naive?'as the t-test sees it:':'');d3.select(ts[1]).text(naive?'everyone "recurred" at last visit':'');
-    lg.selectAll('*').remove();
-    lg.append('circle').attr('cx',5).attr('cy',-14).attr('r',5).attr('fill',C.sc1).attr('stroke',C.sc1);lg.append('text').attr('class','lbl').attr('x',14).attr('y',-9).style('font-size','13px').text('recurrence');
-    if(!naive){lg.append('circle').attr('cx',105).attr('cy',-14).attr('r',5).attr('fill','#fff').attr('stroke',C.sc1).attr('stroke-width',2);lg.append('text').attr('class','lbl').attr('x',114).attr('y',-9).style('font-size','13px').text(`censored (${Math.round(cens*100)}% of all)`)}
+  km.append('text').attr('class','axlab').attr('x',(380+W)/2).attr('y',H-10).attr('text-anchor','middle').text('years since surgery');
+  const step=pts=>{let d=`M${xk(0)},${yk(1)}`;pts.forEach(([t,s],i)=>{if(i)d+=`H${xk(Math.min(t,XM))}V${yk(s)}`});return d};
+  const pN=km.append('path').attr('fill','none').attr('stroke',C.pc2).attr('stroke-width',2.5),pO=km.append('path').attr('fill','none').attr('stroke',C.ink2).attr('stroke-width',2.5);
+  const kl=km.append('g').attr('transform',`translate(${xk(4.6)},${yk(.97)})`);
+  [[C.pc2,'new therapy'],[C.ink2,'old therapy']].forEach(([c,t],i)=>{kl.append('line').attr('x2',22).attr('y1',i*20).attr('y2',i*20).attr('stroke',c).attr('stroke-width',2.5);kl.append('text').attr('class','lbl').attr('x',28).attr('y',i*20+5).style('font-size','14px').text(t)});
+  const lg=svg.append('g').attr('transform',`translate(20,${H+22})`);
+  lg.append('circle').attr('cx',5).attr('cy',-14).attr('r',5).attr('fill',C.sc1);lg.append('text').attr('class','lbl').attr('x',14).attr('y',-9).style('font-size','13px').text('recurrence');
+  lg.append('circle').attr('cx',105).attr('cy',-14).attr('r',5).attr('fill','#fff').attr('stroke',C.sc1).attr('stroke-width',2);lg.append('text').attr('class','lbl').attr('x',114).attr('y',-9).style('font-size','13px').text('still recurrence-free at last check-up');
+  const pick=(a,k)=>{const r=mulberry32(7);return d3.range(k).map(()=>a[Math.floor(r()*a.length)])};
+  const TXT={
+    welch:(m,p,w)=>`Recorded times average <b>${fmt1(m.n)}</b> years on the new therapy vs <b>${fmt1(m.o)}</b> on the old, so the test says new-therapy patients recur <b>sooner</b> (p = ${p}). But they have only been followed for up to 3 years, and most are still recurrence-free. The test measures <b>follow-up time</b>, not recurrence.${w?' Here the new therapy truly works, and the test reports the opposite.':''}`,
+    mw:(m,p,w)=>`Same problem (p = ${p}): ranking the recorded times still treats every last check-up as if the patient recurred that day.${w?' It also gets the direction wrong.':''}`,
+    drop:(m,p,w)=>`Dropping the ${m.c}% of patients who are still recurrence-free keeps only the early recurrences, and on the new therapy there was only time for early ones. Still biased (p = ${p}).`,
+    km:(m,p,w)=>`Kaplan–Meier uses each patient only while we know their status. It recovers the truth: ${w?'the new therapy keeps patients recurrence-free longer':'the two curves overlap'} (log-rank p = ${p}). How it works: Day 3.`};
+  function draw(){const d=C5[truth],pv=c5p(d),w=truth==='works';
+    const ex=[...pick(d.nw,12).map(q=>({...q,g:1})),...pick(d.old,12).map(q=>({...q,g:0}))].sort((a,b)=>a.g-b.g||a.t-b.t);
+    const naive=test==='welch'||test==='mw',drop=test==='drop';
+    tl.selectAll('line').data(ex).join('line').attr('x1',xT(0)).attr('y1',(q,i)=>yT(i)+yT.bandwidth()/2).attr('y2',(q,i)=>yT(i)+yT.bandwidth()/2)
+      .attr('stroke',q=>q.g?C.pc2:C.pop).attr('stroke-width',2.5).transition().duration(400).attr('x2',q=>xT(q.t)).attr('opacity',q=>drop&&!q.e?.15:1);
+    tl.selectAll('circle').data(ex).join('circle').attr('r',5).attr('stroke',C.sc1).attr('stroke-width',2).attr('cy',(q,i)=>yT(i)+yT.bandwidth()/2)
+      .transition().duration(400).attr('cx',q=>xT(q.t)).attr('fill',q=>(naive||q.e)?C.sc1:'#fff').attr('opacity',q=>drop&&!q.e?.15:1);
+    const curve=a=>{const k=drop?a.filter(q=>q.e):a;return kaplanMeier(k.map(q=>q.t),k.map(q=>naive||drop?1:q.e))};
+    pN.transition().duration(600).attr('d',step(curve(d.nw)));pO.transition().duration(600).attr('d',step(curve(d.old)));
+    kmTitle.text(test==='km'?'Kaplan–Meier: recurrence-free':naive?'As the test sees it: everyone recurred at last check-up':drop?'As the test sees it: only patients who recurred':'Choose an analysis');
+    if(test){const m={n:mean(d.nw.map(q=>q.t)),o:mean(d.old.map(q=>q.t)),c:Math.round(100*(1-mean([...d.nw,...d.old].map(q=>q.e))))};
+      document.getElementById('c5P').textContent=fmtP(pv[test]);const v=document.getElementById('c5V'),ok=test==='km';
+      v.className='verdict '+(ok?'ok':'no');v.innerHTML=`<div class="tag">${ok?'✓ uses the follow-up correctly':'✗ wrong for this design'}</div>${TXT[test](m,fmtP(pv[test]),w)}`}
   }
-  view('logrank');
-  cardControls('c5',[
-    ['welch','Welch t-test',false,`Treats "last seen recurrence-free at day 1,500" as a recurrence at day 1,500. For the ${Math.round(cens*100)}% censored patients the true time is longer than recorded.`],
-    ['mw','Mann–Whitney',false,'Same problem: ranking the recorded times still pretends every patient recurred on their last visit.'],
-    ['logrank','Log-rank',true,'Uses each patient only while their status is known (Kaplan–Meier). The standard test for time-to-event data: Day 3.']],view);
+  segButtons('c5Tr',[['none','No difference'],['works','New therapy works']],'none',k=>{truth=k;draw()});
+  segButtons('c5T',[['welch','Welch'],['mw','Mann–Whitney'],['drop','Drop censored'],['km','Kaplan–Meier']],null,k=>{test=k;draw()});
+  draw();
+}};
+
+/* ---- 8b why censoring breaks the usual tests ---- */
+hooks['whycens']={init(){
+  // left: four example patients; solid = observed, dotted = the part we never see
+  {const W=520,H=150,s=d3.select('#wcPat'),x=d3.scaleLinear().domain([0,9]).range([16,W-16]);
+   const P=[{c:1.4,t:1.4,lab:'recurred at 1.4 y: a real time'},{c:2,t:5.2,lab:'recorded 2 y, true 5.2 y'},{c:2.6,t:6.3,lab:'recorded 2.6 y, true 6.3 y'},{c:0.8,t:3.1,lab:'recorded 0.8 y, true 3.1 y'}];
+   P.forEach((p,i)=>{const y=18+i*30,ev=p.t<=p.c;
+     if(!ev){s.append('line').attr('x1',x(p.c)).attr('x2',x(p.t)).attr('y1',y).attr('y2',y).attr('stroke',C.popL).attr('stroke-width',2).attr('stroke-dasharray','3 4');
+       s.append('text').attr('x',x(p.t)).attr('y',y+5).attr('text-anchor','middle').style('font-size','14px').style('fill',C.popL).text('✕')}
+     s.append('line').attr('x1',x(0)).attr('x2',x(p.c)).attr('y1',y).attr('y2',y).attr('stroke',C.pc2).attr('stroke-width',3);
+     s.append('circle').attr('cx',x(p.c)).attr('cy',y).attr('r',5).attr('fill',ev?C.sc1:'#fff').attr('stroke',C.sc1).attr('stroke-width',2);
+     s.append('text').attr('class','lbl').attr('x',x(Math.max(p.t,p.c))+12).attr('y',y+4).style('font-size','13px').style('fill',C.ink2).text(p.lab)});
+   s.append('g').attr('transform',`translate(0,${H-22})`).call(g=>g.call(d3.axisBottom(x).ticks(8).tickSize(3)).attr('class','axis'));
+   s.append('text').attr('class','tiny').attr('x',W-4).attr('y',10).attr('text-anchor','end').style('font-size','12px').style('fill',C.muted).text('✕ = true recurrence, never observed');}
+  // right: same 300 patients, study stopped after F years (even recruitment, so follow-up ~ uniform(0, F))
+  const n=300,r=mulberry32(11),T=d3.range(n).map(()=>-Math.log(1-r())*4/Math.log(2)),U=d3.range(n).map(()=>r()),trueMean=mean(T);
+  const stat=F=>{const t=T.map((v,i)=>Math.min(v,U[i]*F)),e=T.map((v,i)=>v<=U[i]*F);const ev=t.filter((_,i)=>e[i]);
+    return{F,rec:mean(t),drop:ev.length?mean(ev):0,unf:1-mean(e.map(Number))}};
+  const S=d3.range(1,13).map(stat);
+  const W=570,H=330,m={l:50,r:20,t:20,b:44},svg=d3.select('#wcSvg');
+  const x=d3.scaleLinear().domain([1,12]).range([m.l,W-m.r]),y=d3.scaleLinear().domain([0,7]).range([H-m.b,m.t]);
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(g=>axisL(g,y,7,W-m.l-m.r));
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,11));
+  svg.append('text').attr('class','axlab').attr('x',(W+m.l)/2).attr('y',H-8).attr('text-anchor','middle').text('Length of the study (years)');
+  svg.append('text').attr('class','axlab').attr('transform',`translate(14,${(H-m.b+m.t)/2}) rotate(-90)`).attr('text-anchor','middle').text('Years');
+  svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(trueMean)).attr('y2',y(trueMean)).attr('stroke',C.pc1).attr('stroke-width',1.5).attr('stroke-dasharray','5 4');
+  svg.append('text').attr('class','lbl').attr('x',m.l+6).attr('y',y(trueMean)-7).style('font-size','14px').text(`true average time to recurrence: ${fmt1(trueMean)} y`);
+  const line=k=>d3.line().x(d=>x(d.F)).y(d=>y(d[k]))(S);
+  svg.append('path').attr('d',line('rec')).attr('fill','none').attr('stroke',C.sc1).attr('stroke-width',2.5);
+  svg.append('path').attr('d',line('drop')).attr('fill','none').attr('stroke',C.pop).attr('stroke-width',2).attr('stroke-dasharray','6 4');
+  svg.append('text').attr('class','lbl pink').attr('x',x(4.6)).attr('y',y(S[4].rec)-40).style('font-size','14px').text('average recorded time');
+  svg.append('text').attr('class','lbl pink').attr('x',x(4.6)).attr('y',y(S[4].rec)-24).style('font-size','13px').text('(what a t-test compares)');
+  svg.append('text').attr('class','lbl').attr('x',x(6.2)).attr('y',y(S[5].drop)+26).style('font-size','13px').style('fill',C.ink2).text('average after dropping the unfinished (dashed)');
+  const vl=svg.append('line').attr('y1',m.t).attr('y2',H-m.b).attr('stroke',C.pc2).attr('stroke-opacity',.35).attr('stroke-width',8);
+  const dot=svg.append('circle').attr('r',6).attr('fill',C.sc1).attr('stroke','#fff').attr('stroke-width',2);
+  const sl=document.getElementById('wcSl');
+  function draw(){const s=S[+sl.value-1];document.getElementById('wcF').textContent=`${s.F} years`;
+    vl.attr('x1',x(s.F)).attr('x2',x(s.F));dot.attr('cx',x(s.F)).attr('cy',y(s.rec));
+    document.getElementById('wcMsg').innerHTML=`Same patients. Stop after <b>${s.F} years</b>: <b>${Math.round(100*s.unf)}%</b> are still unfinished, and the average recorded time is <b style="color:var(--sc1)">${fmt1(s.rec)} y</b>, against a true ${fmt1(trueMean)} y.`}
+  sl.oninput=draw;draw();
 }};
 
 /* ---- 9 summary ---- */
@@ -637,7 +778,7 @@ hooks['summary']={init(){
     ['2 · Paired mice',[['Welch',PV.c2.welch,0],['Paired t',PV.c2.paired,1],['Wilcoxon SR',PV.c2.wilcoxon,1]]],
     ['3 · 1/10 vs 6/10',[['Chi-square',PV.c3.chi,0],["Fisher's exact",PV.c3.fisher,1]]],
     ['4 · IL-6',[['Welch',PV.c4.welch,0],['Mann–Whitney',PV.c4.mw,1],['Welch on log',PV.c4.log,1]]],
-    ['5 · Time to recurrence',[['Welch',PV.c5.welch,0],['Mann–Whitney',PV.c5.mw,0],['Log-rank',PV.c5.logrank,1]]]];
+    ['5 · Time to recurrence (no true difference)',[['Welch',PV.c5.welch,0],['Mann–Whitney',PV.c5.mw,0],['Log-rank (Day 3)',PV.c5.km,1]]]];
   const tb=document.getElementById('sumTab');
   tb.innerHTML='<tr><th>Card</th><th colspan="3">p-value by test (purple = fits the design)</th></tr>'+rows.map(([c,ts])=>`<tr><td>${c}</td>`+ts.map(([n,p,ok])=>`<td class="${ok?'right':'bad'}">${n}<br><span style="font-size:22px">${p==null?'n/a':fmtP(p)}</span></td>`).join('')+(ts.length<3?'<td></td>':'')+'</tr>').join('');
 }};
