@@ -432,7 +432,7 @@ function randn(r=R){let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*M
 function permDiffs(vals,nA,k,r=R){const N=vals.length,idx=Int32Array.from({length:N},(_,i)=>i);let tot=0;for(const v of vals)tot+=v;const out=new Float64Array(k);
   for(let j=0;j<k;j++){let s=0;for(let i=0;i<nA;i++){const q=i+Math.floor(r()*(N-i)),t=idx[i];idx[i]=idx[q];idx[q]=t;s+=vals[idx[i]]}out[j]=s/nA-(tot-s)/(N-nA)}return out}
 function shuffled(a,r=R){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
-function fmtP(p){if(p>=0.001)return d3.format('.2~g')(p).replace(/^0\./,'0.');const e=Math.floor(Math.log10(p)),m=p/10**e;
+function fmtP(p){if(p>=0.001)return d3.format('.2~g')(p).replace(/^0\./,'0.');if(!(p>=1e-15))return '< 10⁻¹⁵';const e=Math.floor(Math.log10(p)),m=p/10**e;
   const sup=String(e).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);return `${m.toFixed(1)} × 10${sup}`}
 /* ---------- more tests: paired, rank-based, exact, survival (checked against scipy / lifelines) ---------- */
 function rankAvg(v){const o=v.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0]),r=new Array(v.length);let ties=0;
