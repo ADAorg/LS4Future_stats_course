@@ -56,6 +56,28 @@
   <aside class="notes">Every t-test has the same shape: the difference you care about, divided by how much that difference would wobble from study to study (its standard error, Topic 1). A big t means the signal stands well above the noise; the t distribution with the right degrees of freedom turns t into a p-value. The versions differ only in how they estimate the noise. Student's t-test pools the two SDs into one, which assumes both groups are equally variable. Welch's keeps each group's own SD and adjusts the degrees of freedom. Here the small treated group is five times as variable; pooling lets the 12 tight controls dominate, so Student underestimates the noise: p = 0.02 versus 0.13 for Welch. When the SDs are similar the two agree, so Welch costs almost nothing: it is the default in R and in our notebooks. The paired t-test is the same idea applied to within-subject differences, which removes the subject-to-subject variation (card 2).</aside>
 </section>
 
+<!-- ============ 2'b WHY T ============ -->
+<section class="slide" id="why-t">
+  <h1>Why <em>t</em> and not <em>z</em>? The SD must be <em>estimated</em>.</h1>
+  <div class="row" style="gap:26px">
+    <div class="col" style="flex:1.55">
+      <div class="controls">
+        <div class="seg" id="wtN"><span class="lab">Observations per study (n)</span></div>
+      </div>
+      <svg id="wtSvg" width="720" height="380"></svg>
+      <p class="tiny" style="margin:2px 0 0">20,000 simulated studies on a population with no effect (true mean 0). Each study: <i>t</i> = mean ÷ (<i>s</i> / √<i>n</i>), where <i>s</i> is the SD of that study's own n values.</p>
+    </div>
+    <div class="col" style="flex:1">
+      <p class="small" style="margin:0 0 8px">A normal curve (a <i>z</i>-test) assumes the true SD σ is <b>known</b>. We only have <i>s</i>, estimated from the same few values, and with small n it is often too small. The ratio then lands further out than a normal curve predicts: <b>heavier tails</b>. The <i>t</i> distribution accounts for this; it depends on df = n − 1 and becomes normal as n grows.</p>
+      <div class="stat"><span class="k" style="color:var(--sc1)">"SIGNIFICANT" IF YOU WRONGLY USE ±1.96</span><span class="v num" id="wtBad"></span></div>
+      <div class="stat"><span class="k">CUTOFF THAT GIVES 5% WITH <i>t</i> (df = n − 1)</span><span class="v num" id="wtCut"></span></div>
+      <div class="card" style="margin-top:8px;padding:12px 16px"><span class="small" style="font-size:15.5px;line-height:1.35"><b>Dublin, 1908.</b> William Gosset, a chemist at the Guinness brewery, had to judge batches of barley and hops from a handful of samples. The normal curve kept misleading him, so he worked out the right distribution. Guinness did not let staff publish under their own names, so the paper appeared as by <b>"Student"</b>.</span></div>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · why the t-test exists</span></div>
+  <aside class="notes">The previous slide said to compare t with a t distribution. This is why it is a t distribution and not a normal one. If we knew the true SD of the population, the mean divided by its standard error would follow a normal curve and 1.96 would be the right cutoff. But we never know it: we estimate it from the same data. With few observations the estimated SD is noisy and often too small, which makes the ratio too large. Pick n = 3 and look at the histogram: the bars sit well outside the dashed normal curve, and using the normal cutoff of 1.96 would call about 1 study in 5 significant when there is nothing going on. The purple t curve with n - 1 degrees of freedom matches the bars; its cutoff is 4.3 at n = 3. Raise n to 30 and the two curves are almost the same, which is why the difference matters mainly for small samples such as the 6 to 12 animals per group that are typical in the lab. History: William Sealy Gosset (1876-1937) was a chemist and brewer at the Guinness brewery in Dublin, which hired scientists to make beer quality less dependent on guesswork. He had to judge barley varieties and hop batches from very small samples, found that the normal curve misled him, and derived the correct distribution (published in Biometrika in 1908). Guinness did not allow employees to publish under their own names, so he used the pseudonym "Student". Ronald Fisher later gave it the form we use, the t-test.</aside>
+</section>
+
 <!-- ============ 2'a ANOVA ============ -->
 <section class="slide" id="anova">
   <h1>ANOVA: three or more <em>groups</em>.</h1>
@@ -444,6 +466,42 @@ hooks['ttest']={init(){
     <tr><td><i>t</i> = ${Math.round(d)} ÷ SE</td><td>${r(tS)}</td><td>${r(w.t)}</td></tr>
     <tr><td>df</td><td>${dfS} <small>(n₁ + n₂ − 2)</small></td><td>${fmt1(w.df)} <small>(adjusted)</small></td></tr>
     <tr><td>p</td><td class="bad">${f(pS)}</td><td class="right">${f(w.p)}</td></tr>`;
+}};
+
+/* ---- 2'b why t: the SD is estimated, so mean / SE is heavier-tailed than a normal curve ---- */
+hooks['why-t']={init(){
+  const W=720,H=380,m={l:50,r:16,t:46,b:44},S=20000,svg=d3.select('#wtSvg');
+  const x=d3.scaleLinear().domain([-6,6]).range([m.l,W-m.r]),y=d3.scaleLinear().range([H-m.b,m.t]);
+  const tPDF=(v,df)=>Math.exp(lgamma((df+1)/2)-lgamma(df/2)-0.5*Math.log(df*Math.PI)-(df+1)/2*Math.log(1+v*v/df));
+  const gy=svg.append('g').attr('transform',`translate(${m.l},0)`),bars=svg.append('g'),cut=svg.append('g');
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,13));
+  svg.append('text').attr('class','axlab').attr('x',(W+m.l)/2).attr('y',H-8).attr('text-anchor','middle').text('t = mean ÷ (s / √n)');
+  const norm=svg.append('path').attr('fill','none').attr('stroke',C.ink2).attr('stroke-width',2).attr('stroke-dasharray','6 4');
+  const tcur=svg.append('path').attr('fill','none').attr('stroke',C.pc2).attr('stroke-width',3);
+  const lg=svg.append('g').attr('transform',`translate(${m.l},14)`);
+  lg.append('rect').attr('width',16).attr('height',12).attr('y',-10).attr('fill',C.popL);lg.append('text').attr('class','lbl').attr('x',22).style('font-size','14px').text('simulated studies');
+  lg.append('line').attr('x1',200).attr('x2',216).attr('y1',-4).attr('y2',-4).attr('stroke',C.ink2).attr('stroke-width',2).attr('stroke-dasharray','4 3');lg.append('text').attr('class','lbl').attr('x',222).style('font-size','14px').text('normal (σ known)');
+  lg.append('line').attr('x1',390).attr('x2',406).attr('y1',-4).attr('y2',-4).attr('stroke',C.pc2).attr('stroke-width',3);lg.append('text').attr('class','lbl purple').attr('x',412).style('font-size','14px').text('t, df = n − 1');
+  function draw(n){
+    const df=n-1,ts=new Float64Array(S);
+    for(let s=0;s<S;s++){let a=0,q=0;for(let i=0;i<n;i++){const v=randn();a+=v;q+=v*v}const mu=a/n,sd=Math.sqrt(Math.max(1e-12,(q-n*mu*mu)/(n-1)));ts[s]=mu/(sd/Math.sqrt(n))}
+    const bw=0.2,bins=d3.bin().domain([-6,6]).thresholds(d3.range(-6,6,bw))(ts),dens=b=>b.length/(S*bw);
+    y.domain([0,Math.max(0.42,d3.max(bins,dens)*1.08)]);
+    axisL(gy.call(g=>g.selectAll('*').remove()),y,4,W-m.l-m.r);
+    bars.selectAll('path').data(bins).join('path').attr('fill',C.popL).attr('d',b=>barPath(x(b.x0)+.4,x(b.x1)-.4,y(0),y(dens(b)),1.5));
+    const xs=d3.range(-6,6.01,0.05);
+    norm.attr('d',d3.line().x(d=>x(d)).y(d=>y(normPDF(d)))(xs));
+    tcur.attr('d',d3.line().x(d=>x(d)).y(d=>y(tPDF(d,df)))(xs));
+    const tq=tQuantile(0.975,df);cut.selectAll('*').remove();
+    [[1.96,C.ink2,'4 3','1.96'],[tq,C.pc2,null,fmt2(tq)]].forEach(([c,col,da,lab],j)=>[-1,1].forEach(sg=>{
+      cut.append('line').attr('x1',x(sg*c)).attr('x2',x(sg*c)).attr('y1',m.t+(j?0:14)).attr('y2',H-m.b).attr('stroke',col).attr('stroke-width',j?2.5:1.5).attr('stroke-dasharray',da);
+      if(x(sg*c)>m.l&&x(sg*c)<W-m.r)cut.append('text').attr('class','lbl'+(j?' purple':'')).attr('x',x(sg*c)+(sg>0?5:-5)).attr('text-anchor',sg>0?'start':'end').attr('y',m.t+(j?10:26)).style('font-size','13px').text((sg<0?'−':'')+lab)}));
+    let bad=0;for(let s=0;s<S;s++)if(Math.abs(ts[s])>1.96)bad++;
+    document.getElementById('wtBad').innerHTML=`${fmt1(100*bad/S)}% <small>of studies (should be 5%)</small>`;
+    document.getElementById('wtCut').innerHTML=`±${fmt2(tq)} <small>instead of ±1.96</small>`;
+  }
+  segButtons('wtN',[[3,'3'],[5,'5'],[10,'10'],[30,'30']],3,v=>draw(v));
+  draw(3);
 }};
 
 /* ---- 2'a ANOVA: same group means, small or large spread within groups ---- */
