@@ -25,6 +25,22 @@
 .mtab tr.lk td{background:#fff5f9}
 .mtab tr.lk td:first-child{color:var(--sc1)}
 .mtab .eq{font-size:19px}
+.tt2{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.tt2 th{font-weight:400;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 10px;text-align:center;border-bottom:1px solid var(--line)}
+.tt2 th:first-child{text-align:left}
+.tt2 td{padding:8px 10px;text-align:center;font-size:26px;border-bottom:1px solid var(--line)}
+.tt2 td:first-child{text-align:left;font-size:17px;color:var(--ink2)}
+.tt2 td i{font-size:15px;color:var(--pc2);margin-right:4px}
+.tt2 td.tot{font-size:17px;color:var(--muted)}
+.rk{margin-top:12px;font-size:17px;line-height:1.7;color:var(--ink2)}
+.rk b{color:var(--ink);font-weight:400}
+.mcards{display:grid;gap:10px}
+.mcard{background:var(--wash);border-radius:12px;padding:10px 16px;display:grid;grid-template-columns:190px 1fr auto;gap:4px 16px;align-items:baseline}
+.mcard .nm{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--pc2)}
+.mcard .f{font-size:19px;color:var(--ink)}
+.mcard .v{font-size:26px;color:var(--pc1);text-align:right}
+.mcard .s{grid-column:2 / 4;font-size:15px;color:var(--ink2)}
+.mcard.or .nm{color:var(--sc1)}
 .scale-read{font-size:22px;line-height:1.6;font-variant-numeric:tabular-nums}
 .scale-read b{font-weight:400;color:var(--pc2)}
 .scale-read .k{display:inline-block;width:150px;color:var(--ink2);font-size:18px}
@@ -196,6 +212,24 @@
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · section C · Gemini check</span></div>
   <aside class="notes">One curve per group from the model in section B. On the probability scale the curves are not parallel: the gap between groups depends on the numeric predictor. Switch the y-axis to log-odds and they become parallel straight lines: the odds ratio is a constant shift there. This is the answer to the Gemini prompt ("are the lines parallel on the probability scale? They shouldn't be"). Use the slider to read predicted probabilities at a low, middle and high value.</aside>
+</section>
+
+<!-- ============ 8b RISK, RR, RD, OR ============ -->
+<section class="slide" id="rrdef">
+  <h1>Risk ratio, risk difference, <em>odds ratio</em>.</h1>
+  <p class="small" style="margin:-4px 0 10px;font-size:18px">Three ways to compare two groups on a yes/no outcome. GBSG2: <b>4 or more positive nodes</b>, grade III vs grade I tumours.</p>
+  <div class="row" style="gap:28px">
+    <div class="col" style="flex:0 0 440px">
+      <table class="tt2" id="rdTab"></table>
+      <div class="rk" id="rdRisk"></div>
+    </div>
+    <div class="col">
+      <div class="mcards" id="rdCards"></div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:12px;font-size:16px"><b>Which model gives which?</b> Logistic regression estimates <b>odds ratios</b>. Risk ratios come from a log-binomial or Poisson model (with robust SEs); risk differences from the predicted probabilities. In a <b>case-control</b> study only the odds ratio can be estimated, because the investigator fixes how many have the outcome.</p>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Definitions · before comparing OR and RR</span></div>
+  <aside class="notes">Everything here comes from one 2×2 table. Risk is the plain probability: of the grade III patients, what share has 4 or more positive nodes. Odds is "yes per no" in the same group. The risk ratio divides the two risks and reads as "times as likely", which is what most people mean when they hear a ratio. The risk difference subtracts them, in percentage points: it is the absolute effect, and the one that matters for "how many patients" (its inverse is the number needed to treat or harm). The odds ratio divides the two odds; algebraically it is ad/bc. It is what logistic regression gives you, because the model is linear on the log-odds scale. All three agree on direction and on "no difference" (RR = 1, RD = 0, OR = 1). They disagree on size, and the next slide shows by how much. In a case-control design you sample patients by outcome, so the risks themselves are set by your sampling and only the odds ratio is meaningful.</aside>
 </section>
 
 <!-- ============ 9 OR vs RR ============ -->
@@ -436,6 +470,25 @@ hooks['probs']={init(){
 }};
 
 /* ---- 9 OR vs RR ---- */
+/* ---- 8b definitions: risk, RR, RD, OR from one 2x2 table ---- */
+hooks['rrdef']={init(){
+  const R=DS.gbsg2.rows,cnt=(g,y)=>R.filter(r=>r.g===g&&r.y===y).length;
+  const a=cnt('III',1),b=cnt('III',0),c=cnt('I',1),d=cnt('I',0),p1=a/(a+b),p0=c/(c+d),o1=a/b,o0=c/d;
+  const pc=d3.format('.0%'),f2=d3.format('.2f');
+  document.getElementById('rdTab').innerHTML=`<tr><th></th><th>4+ nodes</th><th>fewer</th><th>total</th></tr>
+    <tr><td>Grade III</td><td><i>a</i>${a}</td><td><i>b</i>${b}</td><td class="tot">${a+b}</td></tr>
+    <tr><td>Grade I <small style="color:var(--muted)">(reference)</small></td><td><i>c</i>${c}</td><td><i>d</i>${d}</td><td class="tot">${c+d}</td></tr>`;
+  document.getElementById('rdRisk').innerHTML=`<b>Risk</b> <span style="color:var(--muted)">= share with the outcome</span><br>&nbsp;&nbsp;<i>a</i>/(<i>a</i>+<i>b</i>) = <b>${pc(p1)}</b> &nbsp;vs&nbsp; <i>c</i>/(<i>c</i>+<i>d</i>) = <b>${pc(p0)}</b><br>
+    <b>Odds</b> <span style="color:var(--muted)">= yes per no</span><br>&nbsp;&nbsp;<i>a</i>/<i>b</i> = <b>${f2(o1)}</b> &nbsp;vs&nbsp; <i>c</i>/<i>d</i> = <b>${f2(o0)}</b>`;
+  document.getElementById('rdCards').innerHTML=
+   `<div class="mcard"><span class="nm">Risk ratio · RR</span><span class="f">risk ÷ risk = ${pc(p1)} ÷ ${pc(p0)}</span><span class="v">${f2(p1/p0)}</span>
+      <span class="s">"Grade III patients are <b>${f2(p1/p0)} times as likely</b> to have 4+ nodes." No difference: 1.</span></div>
+    <div class="mcard"><span class="nm">Risk difference · RD</span><span class="f">risk − risk = ${pc(p1)} − ${pc(p0)}</span><span class="v">${d3.format('+.0f')(100*(p1-p0))} pts</span>
+      <span class="s">"<b>${Math.round(100*(p1-p0))} more patients in 100</b>." The absolute effect. No difference: 0.</span></div>
+    <div class="mcard or"><span class="nm">Odds ratio · OR</span><span class="f">odds ÷ odds = <i>ad</i> / <i>bc</i></span><span class="v">${f2(o1/o0)}</span>
+      <span class="s">"The <b>odds</b> are ${f2(o1/o0)} times higher." What logistic regression reports, as e<sup>b</sup>. No difference: 1.</span></div>`;
+}};
+
 hooks['orrr']={init(){
   const ic=d3.select('#rrIcons'),N=20;
   const grp=[['reference',10],['comparison',320]].map(([t,x0])=>{const g=ic.append('g').attr('transform',`translate(${x0},0)`);g.append('text').attr('class','lbl').attr('x',0).attr('y',16).text(t);
