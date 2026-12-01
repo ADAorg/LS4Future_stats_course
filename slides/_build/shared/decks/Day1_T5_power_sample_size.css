@@ -1,0 +1,7 @@
+/* Day1_T5_power_sample_size: rules used by this deck only. Loaded after gimm-deck.css, so they override it at equal specificity. */
+.trsteps{list-style:none;padding:0;margin:0 0 8px}
+.trsteps li{font-size:16px;line-height:1.35;color:var(--muted);padding:5px 0 5px 12px;border-left:3px solid var(--line);margin-bottom:4px}
+.trsteps li b{color:inherit}
+.trsteps li.on{color:var(--ink);border-left-color:var(--pc2)}
+.trsteps li.on b{color:var(--pc1)}
+.trsteps li.take{color:var(--ink);border-left-color:var(--sc1);font-size:17px}

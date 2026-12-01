@@ -1,0 +1,3 @@
+/* Day3_T1_survival_analysis: rules used by this deck only. Loaded after gimm-deck.css, so they override it at equal specificity. */
+.ttab tr.cur td{background:var(--wash)}
+.ttab tr.fut td{color:#cfc7d9}

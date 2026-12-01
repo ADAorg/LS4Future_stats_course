@@ -1,0 +1,13 @@
+/* Day2_T3_model_diagnostics: rules used by this deck only. Loaded after gimm-deck.css, so they override it at equal specificity. */
+.acards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.acard{background:var(--wash);border-radius:14px;padding:14px 18px;position:relative}
+.acard .rank{position:absolute;right:16px;top:12px;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.acard h3{font-weight:400;font-size:23px;margin:0 0 4px}
+.acard p{font-size:17px;line-height:1.45;margin:0;color:var(--ink2)}
+.ttab td.ch{color:var(--sc1)}
+.dlist{margin:0;padding-left:22px}
+.dlist li{font-size:16px;line-height:1.38;color:var(--ink2);margin-bottom:6px}
+.dlist b{color:var(--ink)}
+.dread{font-size:16px;line-height:1.42;color:var(--ink2);margin:0}
+.dread b{color:var(--ink)}
+.caption{font-size:18px;line-height:1.45;background:var(--wash);border-radius:12px;padding:12px 16px;border-left:3px solid var(--sc1)}

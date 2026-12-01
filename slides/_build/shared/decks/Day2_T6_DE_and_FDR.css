@@ -1,0 +1,10 @@
+/* Day2_T6_DE_and_FDR: rules used by this deck only. Loaded after gimm-deck.css, so they override it at equal specificity. */
+.ttab td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.rules{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:8px}
+.rules .card h3{font-weight:400;font-size:21px;margin:0 0 4px}
+.rules .card p{font-size:16px;line-height:1.45;margin:0;color:var(--ink2)}
+.plot{position:relative}
+.plot canvas{position:absolute;left:0;top:0}
+.plot svg{position:relative}
+.split{display:flex;gap:10px;margin:2px 0 8px}
+.split span{border-radius:999px;padding:3px 12px;font-size:15px;border:1.5px solid}

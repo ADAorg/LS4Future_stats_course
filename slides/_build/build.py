@@ -1,7 +1,7 @@
 """Build self-contained slide decks.
 
 Each  <name>.src.html  in this folder is turned into  ../<dayN>/<name>.html
-with the shared CSS/JS (shared/), d3, the GBSG2 data and the GIMM logos inlined, so the result works offline.
+with the shared CSS (shared/gimm-deck.css + shared/decks/<name>.css) and JS (shared/), d3, the GBSG2 data and the GIMM logos inlined, so the result works offline.
 The day folder is taken from the file name prefix (Day1_..., Day2_...).
 
 Usage:  python slides/_build/build.py
@@ -17,6 +17,12 @@ logo = lambda f: "data:image/png;base64," + base64.b64encode((HERE / f).read_byt
 # course order and published-page ids, intro deck first (day 0); also the intro deck's lecture index (__JSON:decks__)
 decks = json.loads((HERE / "decks.json").read_text(encoding="utf-8"))
 order = [pathlib.Path(d["f"]).stem for d in decks]
+
+
+def deck_css(name):
+    """/*CSS*/ -> shared/gimm-deck.css, then shared/decks/<name>.css (this deck's own rules, if any; they come last so they override)."""
+    own = HERE / "shared" / "decks" / f"{name}.css"
+    return shared("gimm-deck.css") + ("\n" + own.read_text(encoding="utf-8") if own.exists() else "")
 
 
 def link(d, label, margin):
@@ -45,7 +51,7 @@ for src in sorted(HERE.glob("*.src.html")):
     name = src.name.replace(".src.html", "")
     day = re.match(r"(Day\d+)_", name).group(1).lower()
     html = (src.read_text(encoding="utf-8")
-            .replace("/*CSS*/", shared("gimm-deck.css"))
+            .replace("/*CSS*/", deck_css(name))
             .replace("/*DECKJS*/", shared("deck.js"))
             .replace("/*GBSG2*/", shared("gbsg2.js"))
             .replace("/*D3*/", d3).replace("__DATA__", data)

@@ -1,0 +1,5 @@
+/* Day2_T5_count_models: rules used by this deck only. Loaded after gimm-deck.css, so they override it at equal specificity. */
+.ttab td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.cmp .card h3{font-weight:400;font-size:21px;margin:0 0 4px}
+.cmp .card p{font-size:17px;line-height:1.45;margin:0;color:var(--ink2)}

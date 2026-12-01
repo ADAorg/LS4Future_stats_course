@@ -1,0 +1,4 @@
+/* Day1_T3_p_values: rules used by this deck only. Loaded after gimm-deck.css, so they override it at equal specificity. */
+.cond{font-size:30px;text-align:center;padding:18px 10px;font-variant-numeric:tabular-nums}
+.cond b{font-weight:400;color:var(--pc2)}
+.cond.wrong b{color:var(--sc1)}

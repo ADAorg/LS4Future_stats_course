@@ -1,0 +1,17 @@
+/* Day1_T2_confidence_intervals: rules used by this deck only. Loaded after gimm-deck.css, so they override it at equal specificity. */
+.cltf{background:var(--wash);border-radius:14px;padding:10px 14px 8px;margin-bottom:14px;text-align:center}
+.cltf .f{font-size:29px;line-height:1.3;color:var(--ink);white-space:nowrap}
+.cltf sup{display:inline-flex;width:17px;height:17px;border-radius:50%;background:var(--pc2);color:#fff;font-size:11px;font-style:normal;align-items:center;justify-content:center;vertical-align:14px;margin-left:2px}
+.cltf .c{font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.tri div{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.35;color:var(--ink2);margin-bottom:7px}
+.tri b{color:var(--ink);font-weight:700}
+.tri .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--pc2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:1px}
+.tri .d{display:block;font-size:12px;letter-spacing:.1em;color:var(--pc2);margin-top:3px}
+.skt{border-collapse:collapse;font-size:15.5px;font-variant-numeric:tabular-nums;width:100%}
+.skt th{font-weight:400;font-size:12px;letter-spacing:.08em;color:var(--muted);text-align:right;padding:2px 6px;border-bottom:1px solid var(--line)}
+.skt td{text-align:right;padding:3px 6px;color:var(--ink2);border-bottom:1px solid var(--line)}
+.skt td:first-child{text-align:left}
+.formula{font-size:22px;line-height:1.75;font-variant-numeric:tabular-nums}
+.formula .lhs{display:inline-block;width:150px;color:var(--ink2)}
+.formula .res{color:var(--pc2)}
+.verdict{font-size:22px;margin-top:10px}

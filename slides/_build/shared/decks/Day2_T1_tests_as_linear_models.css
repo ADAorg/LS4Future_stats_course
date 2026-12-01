@@ -1,0 +1,17 @@
+/* Day2_T1_tests_as_linear_models: rules used by this deck only. Loaded after gimm-deck.css, so they override it at equal specificity. */
+.eq{font-size:40px;text-align:center;padding:18px 0 8px;letter-spacing:.01em}
+.eq .b{color:var(--pc2);font-style:italic}
+.eq .e{color:var(--muted)}
+.maptab{border-collapse:collapse;width:100%;margin-top:6px}
+.maptab td{padding:11px 14px;border-bottom:1px solid var(--line);font-size:20px;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.maptab tr.on td{opacity:1;transform:none}
+.maptab td code{font-family:var(--serif);font-size:20px;color:var(--pc2);font-style:italic}
+.maptab th{font-weight:400;font-size:14px;letter-spacing:.08em;color:var(--muted);text-align:left;padding:4px 14px;border-bottom:1px solid var(--line)}
+.ttab{border-collapse:collapse;font-size:20px;font-variant-numeric:tabular-nums;width:100%}
+.ttab th{font-weight:400;font-size:14px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:6px 12px;border-bottom:1px solid var(--line)}
+.ttab td{padding:10px 12px;border-bottom:1px solid var(--line)}
+.ttab tr.same td{color:var(--pc2)}
+.dtab td,.dtab th{text-align:center;padding:5px 12px;font-size:18px;font-variant-numeric:tabular-nums}
+.dtab th{font-weight:400;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
+.dtab td.one{color:var(--pc2);font-weight:600}
+.dtab tr:hover td{background:var(--wash)}

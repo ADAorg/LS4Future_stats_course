@@ -1,0 +1,2 @@
+/* Day3_T2_experimental_design: rules used by this deck only. Loaded after gimm-deck.css, so they override it at equal specificity. */
+.check li{font-size:21px;line-height:1.45;margin-bottom:6px}

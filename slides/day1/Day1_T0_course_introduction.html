@@ -112,6 +112,25 @@ ul.clean.x li::before{background:var(--sc1);border-radius:2px;transform:rotate(4
 .steps .dot.done{background:var(--line);border-color:var(--line)}
 .stepbox h3{font-weight:400;font-size:24px;margin:0 0 8px;color:var(--pc2)}
 .stepbox p{font-size:19px;line-height:1.5;margin:0 0 10px}
+
+/* ===== Components shared by several decks (promoted from the deck-specific CSS; keep identical rules here, not in decks/) ===== */
+.cltbig{background:var(--wash);border-radius:14px;padding:14px 28px 12px}
+.cltbig .ln{display:flex;align-items:baseline;gap:24px;margin:2px 0}
+.cltbig .tag{font-size:13px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.cltbig .tag i{text-transform:none;font-size:16px}
+.cltbig .eq{font-size:32px;line-height:1.45;color:var(--ink);white-space:nowrap;min-width:600px}
+.cltbig .eq.hl{color:var(--pc2)}
+.cltbig .nt{font-size:15px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+ul.clean.fix li{font-size:16px;line-height:1.35;padding:3px 0 3px 22px;color:var(--ink2)}
+ul.clean.fix li::before{top:10px;width:8px;height:8px}
+.big-p{font-size:46px;font-variant-numeric:tabular-nums;color:var(--pc2)}
+.ttab{border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums;width:100%}
+.ttab th{font-weight:400;font-size:13px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.ttab td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.ttab td.hi{color:var(--sc1)}
+.ttab td.pu{color:var(--pc2)}
+
+/* Day1_T0_course_introduction: rules used by this deck only. Loaded after gimm-deck.css, so they override it at equal specificity. */
 .fool{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
 .fool .card{display:flex;gap:16px;align-items:center;padding:12px 18px 12px 12px}
 .fool .card svg{flex:none;background:#fff;border-radius:10px}
@@ -126,17 +145,14 @@ ul.clean.x li::before{background:var(--sc1);border-radius:2px;transform:rotate(4
 .sub .btn{margin-left:auto}
 .sub p{font-size:24px;line-height:1.3;color:var(--ink);margin:0}
 .eq{display:flex;align-items:stretch;gap:8px}
-.eq .op{align-self:center}
 .eqp{flex:1;background:var(--wash);border-radius:14px;padding:12px 14px 10px}
 .eqp .t,.road .t{font-size:13px;letter-spacing:.1em;color:var(--pc2)}
 .eqp svg{display:block;margin:4px auto 0}
 .eqp p{font-size:16px;line-height:1.35;margin:2px 0 0;color:var(--ink2)}
-.eq .op{font-size:44px;color:var(--pop);width:28px;text-align:center}
+.eq .op{align-self:center;font-size:44px;color:var(--pop);width:28px;text-align:center}
 .road{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .road h3{font-weight:400;font-size:22px;margin:2px 0 2px;color:var(--pc1)}
 .road p{font-size:16.5px;line-height:1.35;margin:0;color:var(--ink2)}
-</style>
-<style>
 .obj{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin-top:6px}
 .obj div{display:flex;gap:12px;align-items:flex-start;font-size:19px;line-height:1.38}
 .obj .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--pc2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:1px}
@@ -148,7 +164,9 @@ ul.clean.x li::before{background:var(--sc1);border-radius:2px;transform:rotate(4
 .flow .st .t{font-size:13px;letter-spacing:.1em;color:var(--pc2)}
 .flow .ar{align-self:center;color:var(--pop);font-size:28px}
 .nb{background:#fff;border:1px solid var(--line);border-radius:10px;font-family:Menlo,Consolas,monospace;font-size:14px;line-height:1.55;padding:10px 14px;color:#333;white-space:pre}
-.nb .c{color:#7c7c7c}.nb .k{color:#9933ff}.nb .h{background:#fff3c4}
+.nb .c{color:#7c7c7c}
+.nb .k{color:#9933ff}
+.nb .h{background:#fff3c4}
 .nbmd{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:16px;line-height:1.45;margin-bottom:8px}
 .legend td{font-size:17px;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .legend td:first-child{font-size:20px;width:34px;text-align:center}

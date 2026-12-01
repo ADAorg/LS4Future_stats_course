@@ -112,14 +112,32 @@ ul.clean.x li::before{background:var(--sc1);border-radius:2px;transform:rotate(4
 .steps .dot.done{background:var(--line);border-color:var(--line)}
 .stepbox h3{font-weight:400;font-size:24px;margin:0 0 8px;color:var(--pc2)}
 .stepbox p{font-size:19px;line-height:1.5;margin:0 0 10px}
-</style>
-<style>
+
+/* ===== Components shared by several decks (promoted from the deck-specific CSS; keep identical rules here, not in decks/) ===== */
+.cltbig{background:var(--wash);border-radius:14px;padding:14px 28px 12px}
+.cltbig .ln{display:flex;align-items:baseline;gap:24px;margin:2px 0}
+.cltbig .tag{font-size:13px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.cltbig .tag i{text-transform:none;font-size:16px}
+.cltbig .eq{font-size:32px;line-height:1.45;color:var(--ink);white-space:nowrap;min-width:600px}
+.cltbig .eq.hl{color:var(--pc2)}
+.cltbig .nt{font-size:15px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+ul.clean.fix li{font-size:16px;line-height:1.35;padding:3px 0 3px 22px;color:var(--ink2)}
+ul.clean.fix li::before{top:10px;width:8px;height:8px}
+.big-p{font-size:46px;font-variant-numeric:tabular-nums;color:var(--pc2)}
+.ttab{border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums;width:100%}
+.ttab th{font-weight:400;font-size:13px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.ttab td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.ttab td.hi{color:var(--sc1)}
+.ttab td.pu{color:var(--pc2)}
+
+/* Day1_T6_choosing_a_test: rules used by this deck only. Loaded after gimm-deck.css, so they override it at equal specificity. */
 .big-p{font-size:44px;font-variant-numeric:tabular-nums;color:var(--pc2)}
 .verdict{border-radius:14px;padding:14px 18px;font-size:18px;line-height:1.45;background:var(--wash);margin-top:10px;min-height:120px;border:2px solid transparent;transition:border-color .3s}
 .verdict.ok{border-color:var(--pc2);background:#fff}
 .verdict.no{border-color:var(--sc1);background:#fff}
 .verdict .tag{font-size:14px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
-.verdict.ok .tag{color:var(--pc2)} .verdict.no .tag{color:var(--sc1)}
+.verdict.ok .tag{color:var(--pc2)}
+.verdict.no .tag{color:var(--sc1)}
 .cardq{font-size:20px;line-height:1.4;color:var(--ink2);margin:0 0 8px;max-width:1120px}
 .ptab{border-collapse:collapse;font-size:19px;margin-top:6px}
 .ptab th{font-weight:400;font-size:14px;color:var(--muted);letter-spacing:.06em;text-align:left;padding:6px 14px;border-bottom:1px solid var(--line)}
@@ -132,7 +150,8 @@ ul.clean.x li::before{background:var(--sc1);border-radius:2px;transform:rotate(4
 .tri .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--pc2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px}
 .fband{background:var(--wash);border-radius:14px;padding:12px 24px;display:flex;align-items:baseline;gap:26px;flex-wrap:wrap}
 .fband .f{font-size:28px;color:var(--ink)}
-.fband .hl{color:var(--pc2)} .fband .hl2{color:var(--sc1)}
+.fband .hl{color:var(--pc2)}
+.fband .hl2{color:var(--sc1)}
 .fband .nt{font-size:14px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
 .ctab{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
 .ctab th{font-weight:400;font-size:13px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;padding:6px 10px;text-align:center;border-bottom:1px solid var(--line)}
