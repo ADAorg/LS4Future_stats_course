@@ -25,6 +25,25 @@
   <aside class="notes">Opening. The p-value is the most reported and most misread number in biomedicine. We'll build it from scratch by simulation, so it never feels like a magic output again. The data are the same GBSG2 patients; the question now is whether two groups of them differ.</aside>
 </section>
 
+<!-- ============ 1b OBSERVED ============ -->
+<section class="slide" id="observed">
+  <h1>Two samples, one <em>observed</em> difference.</h1>
+  <div class="row" style="gap:24px">
+    <div class="col" style="flex:3">
+      <svg id="obSvg" width="880" height="450"></svg>
+    </div>
+    <div class="col" style="flex:1;padding-top:6px">
+      <div class="stat"><span class="k"><span style="color:var(--pc2)">●</span> GROUP 1 · HORMONE THERAPY</span><span class="v num" id="obA"></span></div>
+      <div class="stat"><span class="k"><span style="color:var(--pop)">●</span> GROUP 2 · NO THERAPY</span><span class="v num" id="obB"></span></div>
+      <div class="stat"><span class="k">OBSERVED DIFFERENCE IN MEANS (1 − 2)</span><span class="big-p" id="obD"></span></div>
+      <p class="small" style="margin:8px 0 14px" id="obMsg"></p>
+      <div class="controls" style="margin:0"><button class="btn primary" id="obToggle"></button></div>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Setting up the null hypothesis</span></div>
+  <aside class="notes">Set up before the shuffle. We have two samples: 246 patients who received hormone therapy and 440 who did not (the GBSG2 trial, the same groups as in the hands-on). Each dot is a patient's tumour size. The pink markers are the group means, and the lower panel zooms in on them: the therapy group averages 28.8 mm, the no-therapy group 29.6 mm, so the observed difference is about -0.8 mm. There is a difference in these samples, but that is not the question: any two samples differ a little. The question is whether a gap this size is more than chance alone produces. Click the button: if the label meant nothing, the 686 patients are one pool and any split into 246 and 440 is as good as the real one. That is the null hypothesis, and the next slide deals the pool out at random, again and again.</aside>
+</section>
+
 <!-- ============ 2 SHUFFLE ============ -->
 <section class="slide" id="shuffle">
   <h1>Imagine <em>no difference</em>: shuffle the labels.</h1>
@@ -51,7 +70,7 @@
 
 <!-- ============ 3 TAIL ============ -->
 <section class="slide" id="tail">
-  <h1>The p-value is a <em>tail area</em>.</h1>
+  <h1>The <em>p</em>-value is how often <em>chance</em> is as large as what you observed.</h1>
   <div class="row" style="gap:24px">
     <div class="col" style="flex:3">
       <div class="controls">
@@ -236,7 +255,7 @@
     __NEXT__
   </div>
   <div class="footer"><img src="__LOGO_NEG__" alt="GIMM" style="height:56px;margin-left:-14px"><span class="kicker">Take home</span></div>
-  <aside class="notes">Bridge to Hands-on 4: on the tail-area slide, p &lt; 0.05 happened in 5% of shuffles, all of them with no real difference. Run many tests and those 5% add up.</aside>
+  <aside class="notes">Bridge to Hands-on 4: on the p-value slide, p &lt; 0.05 happened in 5% of shuffles, all of them with no real difference. Run many tests and those 5% add up.</aside>
 </section>
 
 </div></div>
@@ -250,6 +269,49 @@ const G = DATA.horTh, NA = d3.sum(G), NB = G.length - NA;   // 246 therapy, 440 
 const TS = DATA.tsize;
 const NULL_TS = permDiffs(TS, NA, 10000);                   // shared null for slides 2–3 (shuffles of tumour size)
 const seTS = Math.sqrt(varS(TS)/NA + varS(TS)/NB);
+
+/* ---- 1b observed: the two samples, their means, and the pooled "label means nothing" view ---- */
+hooks['observed']={init(){
+  const W=880,m={l:110,r:20};const x=d3.scaleLinear().domain([0,120]).range([m.l,W-m.r]);
+  const svg=d3.select('#obSvg');const rowA=45,rowB=130,band=56,mid=(rowA+rowB)/2,bandP=130;
+  const jr=mulberry32(17),jit=TS.map(()=>jr()-.5);
+  const A=TS.filter((v,i)=>G[i]),B=TS.filter((v,i)=>!G[i]),mA=mean(A),mB=mean(B),d=mA-mB;
+  const lblA=svg.append('text').attr('class','lbl purple').attr('x',0).attr('y',rowA+5).text('Group 1 (246)');
+  const lblB=svg.append('text').attr('class','lbl').attr('x',0).attr('y',rowB+5).text('Group 2 (440)');
+  const lblP=svg.append('text').attr('class','lbl').attr('x',0).attr('y',mid+5).attr('opacity',0).text('All 686');
+  svg.append('g').attr('transform',`translate(0,${rowB+band/2+8})`).call(g=>axisB(g,x,12)).append('text').attr('class','axlab').attr('x',W-m.r).attr('y',36).attr('text-anchor','end').text('Tumour size (mm)');
+  const yReal=(i)=>(G[i]?rowA:rowB)+jit[(i*13)%TS.length]*band, yPool=(i)=>mid+jit[(i*13)%TS.length]*bandP;
+  const dots=svg.append('g').selectAll('circle').data(TS).join('circle').attr('r',2.6).attr('cx',(v,i)=>x(v+jit[i]*.9))
+    .attr('cy',(v,i)=>yReal(i)).attr('fill',(v,i)=>G[i]?C.pc2:C.pop).attr('opacity',.75);
+  const marks=svg.append('g');
+  [[mA,rowA],[mB,rowB]].forEach(([v,r])=>marks.append('rect').attr('width',4).attr('height',band+10).attr('rx',2).attr('fill',C.sc1).attr('x',x(v)-2).attr('y',r-band/2-5));
+  // zoom on the two means
+  const zt=268,zb=408,xz=d3.scaleLinear().domain([27,31]).range([m.l,W-m.r]);
+  const zoom=svg.append('g');
+  zoom.append('text').attr('class','lbl').attr('x',m.l).attr('y',zt-8).text('Zoom in on the two means');
+  zoom.append('g').attr('transform',`translate(0,${zb})`).call(g=>axisB(g,xz,8)).append('text').attr('class','axlab').attr('x',W-m.r).attr('y',36).attr('text-anchor','end').text('mm');
+  const zy=zt+62;
+  zoom.append('line').attr('x1',xz(mA)).attr('x2',xz(mB)).attr('y1',zy+34).attr('y2',zy+34).attr('stroke',C.sc1).attr('stroke-width',2.5);
+  [mA,mB].forEach(v=>zoom.append('line').attr('x1',xz(v)).attr('x2',xz(v)).attr('y1',zy+8).attr('y2',zy+40).attr('stroke',C.sc1).attr('stroke-width',1.5).attr('stroke-dasharray','3 3'));
+  zoom.append('circle').attr('cx',xz(mA)).attr('cy',zy).attr('r',9).attr('fill',C.pc2);
+  zoom.append('circle').attr('cx',xz(mB)).attr('cy',zy).attr('r',9).attr('fill',C.pop);
+  zoom.append('text').attr('class','lbl purple').attr('x',xz(mA)-14).attr('y',zy+5).attr('text-anchor','end').text(`${fmt1(mA)} mm`);
+  zoom.append('text').attr('class','lbl').attr('x',xz(mB)+14).attr('y',zy+5).text(`${fmt1(mB)} mm`);
+  zoom.append('text').attr('class','lbl pink').attr('x',(xz(mA)+xz(mB))/2).attr('y',zy+60).attr('text-anchor','middle').text(`difference ${fmt2(d)} mm`);
+  document.getElementById('obA').innerHTML=`${fmt1(mA)} <small>mm</small>`;
+  document.getElementById('obB').innerHTML=`${fmt1(mB)} <small>mm</small>`;
+  document.getElementById('obD').textContent=`${d<0?'−':'+'}${fmt2(Math.abs(d))} mm`;
+  let pooled=false;const btn=document.getElementById('obToggle'),msg=document.getElementById('obMsg');
+  function set(){
+    msg.innerHTML=pooled?'Suppose the label means <b>nothing</b>: the 686 patients are one pool, and any split into 246 and 440 is as good as the real one. Next: deal them out at random.'
+      :'We sampled two groups and they differ. But is a gap this size a real effect of the therapy, or what <b>chance</b> gives when you take 246 and 440 patients?';
+    btn.textContent=pooled?'Back to the real groups':'Pretend the label means nothing';}
+  btn.onclick=()=>{pooled=!pooled;set();const t=700;
+    dots.transition().duration(t).ease(d3.easeCubicInOut).attr('cy',(v,i)=>pooled?yPool(i):yReal(i)).attr('fill',(v,i)=>pooled?C.pop:(G[i]?C.pc2:C.pop));
+    marks.transition().duration(t).attr('opacity',pooled?0:1);zoom.transition().duration(t).attr('opacity',pooled?.12:1);
+    lblA.transition().duration(t).attr('opacity',pooled?0:1);lblB.transition().duration(t).attr('opacity',pooled?0:1);lblP.transition().duration(t).attr('opacity',pooled?1:0)};
+  set();
+}};
 
 /* ---- 2 shuffle ---- */
 hooks['shuffle']={init(){

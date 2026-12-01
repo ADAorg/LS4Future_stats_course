@@ -2,3 +2,4 @@
 .cond{font-size:30px;text-align:center;padding:18px 10px;font-variant-numeric:tabular-nums}
 .cond b{font-weight:400;color:var(--pc2)}
 .cond.wrong b{color:var(--sc1)}
+#tail h1{font-size:42px}
