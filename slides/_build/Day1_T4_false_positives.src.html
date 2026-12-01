@@ -138,6 +138,29 @@
   <aside class="notes">Each row is a study, each square a biomarker with no real effect. Pink squares are false positives. With 1 test, about 1 study in 20 has a hit. With 20 tests, most studies have at least one. With 100, almost all. Then switch to Bonferroni (α divided by the number of tests): the share of studies with any hit drops back to about 5%, at a price in power. An RNA-seq experiment runs about 20,000 tests: that's Day 2's false discovery rate.</aside>
 </section>
 
+<!-- ============ 6b BONFERRONI ============ -->
+<section class="slide" id="bonferroni">
+  <h1>The <em>Bonferroni</em> correction: split the 5% across the tests.</h1>
+  <div class="controls">
+    <div class="seg" id="bfK"><span class="lab">Tests per study</span></div>
+  </div>
+  <div class="row" style="gap:28px">
+    <div class="col" style="flex:1.5">
+      <svg id="bfSvg" width="760" height="340"></svg>
+    </div>
+    <div class="col" style="flex:1">
+      <ul class="clean" style="font-size:18px;line-height:1.36">
+        <li><b>The rule.</b> With <i>k</i> tests, call a result significant only if <b><i>p</i> &lt; α / <i>k</i></b>. Equivalent: multiply each <i>p</i>-value by <i>k</i> and compare it with α.</li>
+        <li><b>Why it works.</b> If nothing is going on, each test has at most an α / <i>k</i> chance of a false alarm; <i>k</i> tests add up to at most α for the whole study.</li>
+        <li><b>The price.</b> A stricter threshold per test makes real effects harder to detect: power falls as <i>k</i> grows.</li>
+        <li><b>When to use it.</b> A few planned tests. With thousands (RNA-seq) it is far too strict: that is Day 2's false discovery rate.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Notebook section C</span></div>
+  <aside class="notes">What Bonferroni actually is. We are allowed a 5% chance of at least one false positive in the whole study; that is the budget. Bonferroni cuts the budget into k equal slices, one per test, so each test is only allowed to be a false alarm 5%/k of the time. Switch k between 5, 20 and 100 and watch the slices shrink: with 20 tests each one may use only 0.25%, so a result needs p &lt; 0.0025. Because the slices add back up to 5%, the study as a whole keeps its 5% promise (it is slightly under 5% when the tests are independent, and conservative when they are correlated). The price: a stricter threshold per test means real effects need to be bigger to be detected, so power drops, and the more tests the worse. It is the right tool for a handful of planned comparisons. With thousands of tests, as in RNA-seq, it throws away almost everything, which is why Day 2 introduces the false discovery rate. This is the same correction you can switch on in the previous slide.</aside>
+</section>
+
 <!-- ============ 7 FORKING ============ -->
 <section class="slide" id="forking">
   <h1>The garden of <em>forking paths</em>.</h1>
@@ -347,6 +370,32 @@ hooks['many']={init(){
   }
   segButtons('mtK',[[1,'1'],[5,'5'],[20,'20'],[100,'100']],k,v=>{k=v;draw()});
   segButtons('mtCorr',[[false,'α = 0.05'],[true,'Bonferroni']],bonf,v=>{bonf=v;draw()});
+  draw();
+}};
+
+/* ---- 6b bonferroni: the alpha budget cut into k slices ---- */
+hooks['bonferroni']={init(){
+  const W=760,H=340,alpha=0.05;let k=20;const svg=d3.select('#bfSvg'),x0=10,w=W-20;
+  svg.append('text').attr('class','lbl').attr('x',x0).attr('y',22).text('Your false-positive budget for the whole study: α = 5%');
+  svg.append('rect').attr('x',x0).attr('y',34).attr('width',w).attr('height',46).attr('rx',8).attr('fill',C.sc1);
+  svg.append('text').attr('x',x0+w/2).attr('y',63).attr('text-anchor','middle').attr('fill','#fff').style('font-size','20px').text('α = 0.05');
+  const split=svg.append('path').attr('fill',C.popL).attr('opacity',.55).attr('d',`M${x0},86 L${x0+w},86 L${x0+w},138 L${x0},138 Z`);
+  const band=svg.append('text').attr('class','lbl').attr('x',x0+w/2).attr('y',117).attr('text-anchor','middle').style('font-size','17px');
+  const g=svg.append('g');
+  const lab=svg.append('text').attr('class','lbl purple').attr('x',x0+w/2).attr('y',212).attr('text-anchor','middle').style('font-size','19px');
+  const sum=svg.append('text').attr('class','lbl').attr('x',x0+w/2).attr('y',246).attr('text-anchor','middle').style('font-size','17px');
+  const sum2=svg.append('text').attr('class','tiny').attr('x',x0+w/2).attr('y',280).attr('text-anchor','middle').style('font-size','15px').attr('fill',C.muted);
+  function draw(){
+    const sw=w/k,gap=k>50?1:2;
+    g.selectAll('rect').data(d3.range(k)).join('rect').attr('y',144).attr('height',46).attr('rx',Math.min(4,sw/4))
+      .attr('x',i=>x0+i*sw+gap/2).attr('width',sw-gap).attr('fill',C.pc2);
+    const thr=alpha/k,f=d3.format('.2~g')(thr);
+    lab.text(`Each test gets a slice of α / k = 0.05 / ${k} = ${f}`);
+    sum.text(`${k} slices × ${f} = 0.05: the whole study keeps its 5% budget`);
+    sum2.text('Call a test significant only if its p-value is below its slice.');
+    band.text(`split into ${k} equal slices`);
+  }
+  segButtons('bfK',[[5,'5'],[20,'20'],[100,'100']],k,v=>{k=v;draw()});
   draw();
 }};
 
