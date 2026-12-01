@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 1 · Sampling variability</title>
 <style>/*CSS*/</style>
+<style>
+.cltbig{background:var(--wash);border-radius:14px;padding:14px 28px 12px}
+.cltbig .ln{display:flex;align-items:baseline;gap:24px;margin:2px 0}
+.cltbig .tag{font-size:13px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.cltbig .tag i{text-transform:none;font-size:16px}
+.cltbig .eq{font-size:32px;line-height:1.45;color:var(--ink);white-space:nowrap;min-width:600px}
+.cltbig .eq.hl{color:var(--pc2)}
+.cltbig .nt{font-size:15px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+ul.clean.fix li{font-size:16px;line-height:1.35;padding:3px 0 3px 22px;color:var(--ink2)}
+ul.clean.fix li::before{top:10px;width:8px;height:8px}
+</style>
 </head>
 <body>
 <div id="viewport"><div id="stage">
@@ -237,6 +248,31 @@
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Concept check 1 · the central limit theorem</span></div>
   <aside class="notes">Start with positive nodes at n = 1: the "means" are just patients, so the histogram is as skewed as the data. Step up n: by 30 the means sit almost exactly on the bell curve (pink line), even though the data never do. That's why tomorrow's CIs and t-tests work for non-normal data with decent n. The caveat for small studies: at n = 5 with skewed data the bell curve is still off, which is why confidence intervals in Hands-on 2 cover a bit less than 95%.</aside>
+</section>
+
+<!-- ============ 10b CLT (statement and formula) ============ -->
+<section class="slide" id="clt-theorem">
+  <h1>The <em>central limit theorem</em>.</h1>
+  <p style="font-size:24px;line-height:1.35;margin:0 0 14px;max-width:1080px">Add up many independent values from the same population, and the total follows a <b>normal distribution</b>, whatever the shape of the population.</p>
+  <div class="cltbig">
+    <div class="ln"><span class="tag">n patients, each drawn from a population with mean <i>μ</i> and SD <i>σ</i></span></div>
+    <div class="ln"><span class="eq"><i>X</i><sub>1</sub> + <i>X</i><sub>2</sub> + … + <i>X<sub>n</sub></i> &nbsp;≈&nbsp; Normal( <i>n</i><i>μ</i> , <i>σ</i>√<i>n</i> )</span><span class="nt">the sum</span></div>
+    <div class="ln"><span class="eq hl"><i>x̄</i> = sum / <i>n</i> &nbsp;≈&nbsp; Normal( <i>μ</i> , <i>σ</i> / √<i>n</i> )</span><span class="nt" style="color:var(--pc2)">the mean: divide both by n</span></div>
+  </div>
+  <div class="row" style="gap:18px;margin-top:14px;align-items:center">
+    <div class="col" style="flex:0 0 300px;text-align:center"><svg id="cltThA" width="300" height="190"></svg><p class="tiny" style="margin:2px 0 0">Tumour size of single patients: <b>any shape</b></p></div>
+    <div style="font-size:36px;color:var(--pop)">→</div>
+    <div class="col" style="flex:0 0 300px;text-align:center"><svg id="cltThB" width="300" height="190"></svg><p class="tiny" style="margin:2px 0 0">Means of 30 patients: <b>a bell curve</b></p></div>
+    <div class="col" style="padding-left:14px">
+      <ul class="clean fix" style="margin:0">
+        <li><b>Independent:</b> one patient's value tells you nothing about another's.</li>
+        <li><b>Identically distributed:</b> all from the same population.</li>
+        <li><b>Large enough n:</b> the more skewed the data, the larger.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Concept check 1 · the central limit theorem</span></div>
+  <aside class="notes">One statement, two lines of formula. The theorem is about sums: add n independent values that all come from the same population (statisticians say "iid": independent and identically distributed), and the sum is approximately normal, with mean n times μ and SD σ times √n. A mean is just a sum divided by n, so dividing both numbers by n gives the line we actually use: the study mean is approximately normal around the true mean μ, with SD σ/√n, which is the standard error from Topic 1. The pictures are the same GBSG2 tumour sizes: single patients are right-skewed, means of 30 patients already look like a bell. The three conditions matter in the lab: repeated measurements on the same animal are not independent; samples from two different labs or batches may not be identically distributed; and "large enough" depends on the skew (slide "When the 95% promise breaks"). Next slide: why this is exactly what a confidence interval needs.</aside>
 </section>
 
 <!-- ============ 11 BIAS ============ -->
@@ -637,6 +673,20 @@ hooks['clt']={init(){
   segButtons('cltVar',[['tsize','Tumour size'],['age','Age'],['pnodes','Positive nodes']],v,val=>{v=val;drawPop();draw()});
   segButtons('cltN',[[1,'1'],[2,'2'],[5,'5'],[10,'10'],[30,'30'],[100,'100']],n,val=>{n=val;draw()});
   drawPop();draw();
+}};
+
+/* ---- 1a clt: two small static pictures, single patients vs means of 30 ---- */
+hooks['clt-theorem']={init(){
+  const POPT=DATA.tsize,MU=POP.tsize.mu,SIGMA=POP.tsize.sd;
+  const W=300,H=190,m={l:10,r:10,t:8,b:22},XM=90,x=d3.scaleLinear().domain([0,XM]).range([m.l,W-m.r]);
+  const hist=(id,vals,bw,col,curveSD)=>{const svg=d3.select(id);
+    const bins=d3.bin().domain([0,XM]).thresholds(d3.range(0,XM,bw))(vals.filter(v=>v<XM)),dens=b=>b.length/(vals.length*(b.x1-b.x0));
+    const y=d3.scaleLinear().domain([0,d3.max(bins,dens)*1.1]).range([H-m.b,m.t]);
+    svg.append('g').selectAll('path').data(bins.filter(b=>b.length)).join('path').attr('fill',col).attr('d',b=>barPath(x(b.x0)+.3,x(b.x1)-.3,y(0),y(dens(b)),1.5));
+    if(curveSD){const xs=d3.range(MU-4*curveSD,MU+4*curveSD,curveSD/30);svg.append('path').attr('d',d3.line().x(d=>x(d)).y(d=>y(normPDF(d,MU,curveSD)))(xs)).attr('fill','none').attr('stroke',C.sc1).attr('stroke-width',2)}
+    svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,5));};
+  hist('#cltThA',POPT,3,C.pop);
+  hist('#cltThB',Array.from(studyMeans(POPT,30,5000,mulberry32(3))),0.6,C.pop,SIGMA/Math.sqrt(30));
 }};
 
 /* ---- 11 bias ---- */
