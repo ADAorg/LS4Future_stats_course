@@ -6,6 +6,21 @@
 <title>Day 1 · Confidence intervals</title>
 <style>/*CSS*/</style>
 <style>
+.cltbig{background:var(--wash);border-radius:14px;padding:14px 28px 12px}
+.cltbig .ln{display:flex;align-items:baseline;gap:24px;margin:2px 0}
+.cltbig .tag{font-size:13px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.cltbig .tag i{text-transform:none;font-size:16px}
+.cltbig .eq{font-size:32px;line-height:1.45;color:var(--ink);white-space:nowrap;min-width:600px}
+.cltbig .eq.hl{color:var(--pc2)}
+.cltbig .nt{font-size:15px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.cltf{background:var(--wash);border-radius:14px;padding:10px 14px 8px;margin-bottom:14px;text-align:center}
+.cltf .f{font-size:29px;line-height:1.3;color:var(--ink);white-space:nowrap}
+.cltf sup{display:inline-flex;width:17px;height:17px;border-radius:50%;background:var(--pc2);color:#fff;font-size:11px;font-style:normal;align-items:center;justify-content:center;vertical-align:14px;margin-left:2px}
+.cltf .c{font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.tri div{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.35;color:var(--ink2);margin-bottom:7px}
+.tri b{color:var(--ink);font-weight:700}
+.tri .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--pc2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:1px}
+.tri .d{display:block;font-size:12px;letter-spacing:.1em;color:var(--pc2);margin-top:3px}
 .skt{border-collapse:collapse;font-size:15.5px;font-variant-numeric:tabular-nums;width:100%}
 .skt th{font-weight:400;font-size:12px;letter-spacing:.08em;color:var(--muted);text-align:right;padding:2px 6px;border-bottom:1px solid var(--line)}
 .skt td{text-align:right;padding:3px 6px;color:var(--ink2);border-bottom:1px solid var(--line)}
@@ -37,6 +52,58 @@ ul.clean.fix li::before{top:10px;width:8px;height:8px}
   <aside class="notes">Opening (1 min). In the last topic we saw that one study's mean wobbles around the truth, and we measured that wobble: the standard error. Now we turn it into something you can report: an interval. Everything here is again live simulation on GBSG2 tumour sizes.</aside>
 </section>
 
+<!-- ============ 1a CLT STATEMENT ============ -->
+<section class="slide" id="clt">
+  <h1>The <em>central limit theorem</em>.</h1>
+  <p style="font-size:24px;line-height:1.35;margin:0 0 14px;max-width:1080px">Add up many independent values from the same population, and the total follows a <b>normal distribution</b>, whatever the shape of the population.</p>
+  <div class="cltbig">
+    <div class="ln"><span class="tag">n patients, each drawn from a population with mean <i>μ</i> and SD <i>σ</i></span></div>
+    <div class="ln"><span class="eq"><i>X</i><sub>1</sub> + <i>X</i><sub>2</sub> + … + <i>X<sub>n</sub></i> &nbsp;≈&nbsp; Normal( <i>n</i><i>μ</i> , <i>σ</i>√<i>n</i> )</span><span class="nt">the sum</span></div>
+    <div class="ln"><span class="eq hl"><i>x̄</i> = sum / <i>n</i> &nbsp;≈&nbsp; Normal( <i>μ</i> , <i>σ</i> / √<i>n</i> )</span><span class="nt" style="color:var(--pc2)">the mean: divide both by n</span></div>
+  </div>
+  <div class="row" style="gap:18px;margin-top:14px;align-items:center">
+    <div class="col" style="flex:0 0 300px;text-align:center"><svg id="cltA" width="300" height="190"></svg><p class="tiny" style="margin:2px 0 0">Tumour size of single patients: <b>any shape</b></p></div>
+    <div style="font-size:36px;color:var(--pop)">→</div>
+    <div class="col" style="flex:0 0 300px;text-align:center"><svg id="cltB" width="300" height="190"></svg><p class="tiny" style="margin:2px 0 0">Means of 30 patients: <b>a bell curve</b></p></div>
+    <div class="col" style="padding-left:14px">
+      <ul class="clean fix" style="margin:0">
+        <li><b>Independent:</b> one patient's value tells you nothing about another's.</li>
+        <li><b>Identically distributed:</b> all from the same population.</li>
+        <li><b>Large enough n:</b> the more skewed the data, the larger.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">From sampling variability to intervals</span></div>
+  <aside class="notes">One statement, two lines of formula. The theorem is about sums: add n independent values that all come from the same population (statisticians say "iid": independent and identically distributed), and the sum is approximately normal, with mean n times μ and SD σ times √n. A mean is just a sum divided by n, so dividing both numbers by n gives the line we actually use: the study mean is approximately normal around the true mean μ, with SD σ/√n, which is the standard error from Topic 1. The pictures are the same GBSG2 tumour sizes: single patients are right-skewed, means of 30 patients already look like a bell. The three conditions matter in the lab: repeated measurements on the same animal are not independent; samples from two different labs or batches may not be identically distributed; and "large enough" depends on the skew (slide "When the 95% promise breaks"). Next slide: why this is exactly what a confidence interval needs.</aside>
+</section>
+
+<!-- ============ 1b CLT -> CI ============ -->
+<section class="slide" id="why">
+  <h1>Three facts behind every <em>confidence interval</em>.</h1>
+  <div class="row" style="gap:26px">
+    <div class="col" style="flex:0 0 720px">
+      <div class="controls"><div class="seg" id="whyN"><span class="lab">Patients per study</span></div></div>
+      <svg id="whySvg" width="720" height="380"></svg>
+    </div>
+    <div class="col" style="padding-top:4px">
+      <div class="cltf">
+        <div class="f"><i>x̄</i> ≈ Normal<sup>3</sup>( <i>μ</i><sup>1</sup>, <i>σ</i>/√<i>n</i><sup>2</sup> )</div>
+        <div class="c">for large enough n · 2nd number is the SD</div>
+      </div>
+      <div class="tri">
+        <div><span class="n">1</span><span><b>Centre.</b> Study means are centred on the true mean, and crowd closer to it as n grows.<span class="d">LAW OF LARGE NUMBERS</span></span></div>
+        <div><span class="n">2</span><span><b>Spread.</b> How far they wander is the standard error, SE = σ / √n.<span class="d">TOPIC 1</span></span></div>
+        <div><span class="n">3</span><span><b>Shape.</b> Whatever the patients look like, the means follow a bell curve: 95% land within <b>1.96 SE</b>.<span class="d">CENTRAL LIMIT THEOREM</span></span></div>
+      </div>
+      <div class="stat" style="margin-top:10px"><span class="k">SIMULATED MEANS WITHIN ±1.96 SE OF THE TRUTH</span><span class="v num" id="whyIn">–</span></div>
+      <p class="small" id="whyOut" style="margin:4px 0 0;font-size:16px"></p>
+    </div>
+  </div>
+  <p class="callout" style="margin-top:10px;font-size:19px"><b>Turn it round:</b> if 95% of means land within 1.96 SE of the truth, then the truth lies within 1.96 SE of 95% of means. That is a 95% confidence interval.</p>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">From sampling variability to intervals</span></div>
+  <aside class="notes">This slide connects Topic 1 to the interval. The formula at the top is the central limit theorem in one line: for large enough n, the study mean is approximately normal, centred on the true mean μ, with SD σ/√n (the standard error). Textbooks often write it N(μ, σ²/n), with the variance instead of the SD; same statement. Each piece of the formula is one of the three numbered facts below it. Each bar chart is 5,000 simulated studies of GBSG2 tumour sizes; the pink curve is what the central limit theorem predicts (a normal curve centred on the truth with SD = SE), and the purple band is ±1.96 SE. Click through n. At n = 1 the "means" are single patients: skewed, nothing like the curve. About 95% still happen to fall in the band, but look at where the misses are: almost all on the high side instead of 2.5% each side. An interval built on the bell curve would then miss in one direction. By n = 30 the bars sit on the curve, and the misses split roughly evenly. At n = 100 everything is narrower but still bell-shaped. Three facts, three sources: the centre is the law of large numbers (means settle on the truth); the spread is σ/√n, which holds for any shape of data; only the shape, and therefore the 1.96, comes from the CLT. That is why the CLT is what lets us attach a probability to "within 2 SE". The bottom line is the whole idea of a confidence interval; the next slide shows it happening one study at a time. In practice σ is unknown, so we use the sample SD and a t multiplier instead of 1.96 (slide after next), and with small, skewed samples the shape is only roughly normal, so the 95% is only roughly true (slide "When the 95% promise breaks").</aside>
+</section>
+
 <!-- ============ 2 FLIP ============ -->
 <section class="slide" id="flip">
   <h1>Flip the <em>picture</em>.</h1>
@@ -45,7 +112,7 @@ ul.clean.fix li::before{top:10px;width:8px;height:8px}
       <svg id="flipSvg" width="880" height="500"></svg>
     </div>
     <div class="col" style="flex:1;padding-top:4px">
-      <p class="small" style="margin-top:0">Last topic: 95% of study means land within about <b>±2 SE</b> of the truth (purple zone).</p>
+      <p class="small" style="margin-top:0">From the CLT: 95% of study means land within about <b>±2 SE</b> of the truth (purple zone).</p>
       <p class="small">Now draw <b>±2 SE around each study's own mean</b>. It reaches back to the truth exactly when the mean landed in the purple zone.</p>
       <button class="btn primary" id="flipRun" style="width:100%;margin-top:6px">Run a study (n = 30)</button>
       <button class="btn" id="flipTen" style="width:100%;margin-top:8px">Run 20</button>
@@ -268,6 +335,61 @@ ul.clean.fix li::before{top:10px;width:8px;height:8px}
 const hooks = {};
 const POPT = DATA.tsize, MU = POP.tsize.mu, SIGMA = POP.tsize.sd;
 const HIT = C.pc2, MISS = C.sc1;
+
+/* ---- 1a clt: two small static pictures, single patients vs means of 30 ---- */
+hooks['clt']={init(){
+  const W=300,H=190,m={l:10,r:10,t:8,b:22},XM=90,x=d3.scaleLinear().domain([0,XM]).range([m.l,W-m.r]);
+  const hist=(id,vals,bw,col,curveSD)=>{const svg=d3.select(id);
+    const bins=d3.bin().domain([0,XM]).thresholds(d3.range(0,XM,bw))(vals.filter(v=>v<XM)),dens=b=>b.length/(vals.length*(b.x1-b.x0));
+    const y=d3.scaleLinear().domain([0,d3.max(bins,dens)*1.1]).range([H-m.b,m.t]);
+    svg.append('g').selectAll('path').data(bins.filter(b=>b.length)).join('path').attr('fill',col).attr('d',b=>barPath(x(b.x0)+.3,x(b.x1)-.3,y(0),y(dens(b)),1.5));
+    if(curveSD){const xs=d3.range(MU-4*curveSD,MU+4*curveSD,curveSD/30);svg.append('path').attr('d',d3.line().x(d=>x(d)).y(d=>y(normPDF(d,MU,curveSD)))(xs)).attr('fill','none').attr('stroke',C.sc1).attr('stroke-width',2)}
+    svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,5));};
+  hist('#cltA',POPT,3,C.pop);
+  hist('#cltB',Array.from(studyMeans(POPT,30,5000,mulberry32(3))),0.6,C.pop,SIGMA/Math.sqrt(30));
+}};
+
+/* ---- 1b why: centre (LLN), spread (SE), shape (CLT) -> 95% within 1.96 SE ---- */
+hooks['why']={init(){
+  const W=720,H=380,m={l:20,r:20,t:30,b:48},K=5000,z=1.96;
+  const XMAX=90,x=d3.scaleLinear().domain([0,XMAX]).range([m.l,W-m.r]);
+  const svg=d3.select('#whySvg');
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,8));
+  svg.append('text').attr('class','axlab').attr('x',W-m.r).attr('y',H-8).attr('text-anchor','end').text('Study mean of tumour size (mm), 5,000 simulated studies');
+  const band=svg.append('g'),bars=svg.append('g'),over=svg.append('g');
+  svg.append('line').attr('x1',x(MU)).attr('x2',x(MU)).attr('y1',m.t-6).attr('y2',H-m.b).attr('stroke',C.pc1).attr('stroke-width',1.5).attr('stroke-dasharray','5 4');
+  // legend, top right (the bars are always low there)
+  const lg=svg.append('g').attr('transform',`translate(${W-m.r-250},${m.t})`);
+  lg.append('rect').attr('x',0).attr('y',-6).attr('width',24).attr('height',12).attr('rx',2).attr('fill',C.popL);
+  lg.append('text').attr('class','lbl').attr('x',32).attr('y',5).style('font-size','14px').text('simulated study means');
+  lg.append('line').attr('x1',0).attr('x2',24).attr('y1',24).attr('y2',24).attr('stroke',C.sc1).attr('stroke-width',2.2);
+  lg.append('text').attr('class','lbl pink').attr('x',32).attr('y',29).style('font-size','14px').text('bell curve predicted by the CLT');
+  lg.append('line').attr('x1',12).attr('x2',12).attr('y1',40).attr('y2',56).attr('stroke',C.pc1).attr('stroke-width',1.5).attr('stroke-dasharray','4 3');
+  lg.append('text').attr('class','lbl').attr('x',32).attr('y',53).style('font-size','14px').text(`true mean, ${fmt1(MU)} mm`);
+  lg.append('line').attr('x1',0).attr('x2',24).attr('y1',72).attr('y2',72).attr('stroke',C.pc2).attr('stroke-width',3).attr('stroke-linecap','round');
+  const lgSE=lg.append('text').attr('class','lbl purple').attr('x',32).attr('y',77).style('font-size','14px');
+  function draw(n){
+    const se=SIGMA/Math.sqrt(n),means=studyMeans(POPT,n,K);
+    const bw=Math.max(0.25,se/4),bins=d3.bin().domain(x.domain()).thresholds(d3.range(0,XMAX,bw))(means.filter(v=>v<XMAX));
+    const dens=b=>b.length/(K*(b.x1-b.x0));
+    const y=d3.scaleLinear().domain([0,Math.max(d3.max(bins,dens),normPDF(MU,MU,se))*1.08]).range([H-m.b,m.t+14]);
+    band.selectAll('*').remove();bars.selectAll('*').remove();over.selectAll('*').remove();
+    band.append('rect').attr('x',x(MU-z*se)).attr('width',x(MU+z*se)-x(MU-z*se)).attr('y',m.t+14).attr('height',H-m.b-m.t-14).attr('fill',C.pc2).attr('opacity',.08);
+    bars.selectAll('path').data(bins.filter(b=>b.length)).join('path').attr('fill',C.popL)
+      .attr('d',b=>barPath(x(b.x0)+.3,x(b.x1)-.3,y(0),y(dens(b)),1.5));
+    const xs=d3.range(Math.max(0,MU-4.5*se),Math.min(XMAX,MU+4.5*se),se/40);
+    over.append('path').attr('d',d3.line().x(d=>x(d)).y(d=>y(normPDF(d,MU,se)))(xs)).attr('fill','none').attr('stroke',C.sc1).attr('stroke-width',2.2);
+    const yb=H-m.b-12;
+    over.append('line').attr('x1',x(MU-z*se)).attr('x2',x(MU+z*se)).attr('y1',yb).attr('y2',yb).attr('stroke',C.pc2).attr('stroke-width',3).attr('stroke-linecap','round');
+    [MU-z*se,MU+z*se].forEach(v=>over.append('line').attr('x1',x(v)).attr('x2',x(v)).attr('y1',yb-7).attr('y2',yb+7).attr('stroke',C.pc2).attr('stroke-width',2));
+    lgSE.text(`±1.96 SE = ±${fmt1(z*se)} mm (n = ${n})`);
+    let lo=0,hi=0;for(const v of means){if(v<MU-z*se)lo++;else if(v>MU+z*se)hi++}
+    const pc=d3.format('.1%');
+    document.getElementById('whyIn').innerHTML=`${pc(1-(lo+hi)/K)}`;
+    document.getElementById('whyOut').innerHTML=`too low <b>${pc(lo/K)}</b> · too high <b>${pc(hi/K)}</b> <span style="color:var(--muted)">(bell curve: 2.5% · 2.5%)</span>`;
+  }
+  segButtons('whyN',[[1,'1'],[5,'5'],[30,'30'],[100,'100']],30,draw);draw(30);
+}};
 function tCrit(level,n){return tQuantile(1-(1-level)/2,n-1)}
 
 /* ---- 2 flip ---- */
