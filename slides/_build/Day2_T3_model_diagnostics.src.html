@@ -21,6 +21,11 @@
 .ttab th{font-weight:400;font-size:13px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
 .ttab td{padding:6px 8px;border-bottom:1px solid var(--line)}
 .ttab td.ch{color:var(--sc1)}
+.dlist{margin:0;padding-left:22px}
+.dlist li{font-size:16px;line-height:1.38;color:var(--ink2);margin-bottom:6px}
+.dlist b{color:var(--ink)}
+.dread{font-size:16px;line-height:1.42;color:var(--ink2);margin:0}
+.dread b{color:var(--ink)}
 .caption{font-size:18px;line-height:1.45;background:var(--wash);border-radius:12px;padding:12px 16px;border-left:3px solid var(--sc1)}
 </style>
 </head>
@@ -87,6 +92,67 @@
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · the same four plots as the notebook</span></div>
   <aside class="notes">Memorise the healthy versions; in the hands-on each pair gets a dataset with one planted problem, and their job is to find which plot gives it away. The dashed line in the Cook's plot is the common 4/n rule of thumb; it's a flag for "look at this row", not a rule for deletion.</aside>
+</section>
+
+<!-- ============ 4a Q-Q ============ -->
+<section class="slide" id="qqdef">
+  <h1>The Q-Q plot: residuals vs a <em>perfect normal</em>.</h1>
+  <div class="controls"><div class="seg" id="qqN"><span class="lab">The noise is</span></div></div>
+  <div class="row" style="gap:18px">
+    <div class="col" style="flex:0 0 360px"><svg id="qqHist" width="360" height="360"></svg></div>
+    <div class="col" style="flex:0 0 380px"><svg id="qqSvg" width="380" height="380"></svg></div>
+    <div class="col">
+      <p class="kicker" style="margin:0 0 4px">How it is built</p>
+      <ol class="dlist">
+        <li><b>Sort</b> the 40 standardized residuals, smallest to largest.</li>
+        <li>For each, ask where the same-ranked value of <b>40 draws from a perfect normal</b> would fall: its <i>theoretical quantile</i>.</li>
+        <li><b>Plot</b> actual against theoretical. Normal noise: points on the line.</li>
+      </ol>
+      <p class="kicker" style="margin:12px 0 4px">How to read it</p>
+      <p class="dread" id="qqRead"></p>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · reading the diagnostics</span></div>
+  <aside class="notes">Q-Q stands for quantile-quantile. The residuals are first standardized (divided by their estimated SD), so a perfect normal would have mean 0 and SD 1. Sort them; the 1st of 40 is compared with where the smallest of 40 normal draws is expected to be (about −2.2), the 20th with the middle (about 0), and so on. If the noise is normal the pairs agree and the points sit on the 45° line. The pink point is the largest residual in both panels. Right-skewed noise: the top end bends up, because the large residuals are larger than a normal would produce. Heavy tails: both ends leave the line in an S shape; extreme values in both directions are more common than a normal allows. Remember from the assumptions slide: with large n this matters least of the four.</aside>
+</section>
+
+<!-- ============ 4b SCALE-LOCATION ============ -->
+<section class="slide" id="sldef">
+  <h1>Scale-location: is the <em>spread</em> constant?</h1>
+  <div class="controls"><div class="seg" id="slN"><span class="lab">The spread is</span></div></div>
+  <div class="row" style="gap:18px">
+    <div class="col" style="flex:0 0 370px"><svg id="slRes" width="370" height="360"></svg></div>
+    <div class="col" style="flex:0 0 370px"><svg id="slSvg" width="370" height="360"></svg></div>
+    <div class="col">
+      <p class="kicker" style="margin:0 0 4px">How it is built</p>
+      <ol class="dlist">
+        <li><b>x:</b> the fitted value, as in residuals vs fitted.</li>
+        <li><b>y:</b> √|standardized residual|. The <b>|…|</b> folds negative residuals up, so only their size counts; the <b>√</b> squeezes the big ones so the trend is easier to see.</li>
+        <li>The <b>pink line</b> follows the average size along x.</li>
+      </ol>
+      <p class="kicker" style="margin:12px 0 4px">How to read it</p>
+      <p class="dread" id="slRead"></p>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · reading the diagnostics</span></div>
+  <aside class="notes">Residuals vs fitted (left) shows a funnel when the spread grows, but the eye is not good at judging spread in a cloud that is symmetric around zero. Scale-location makes it a trend: fold the residuals up (absolute value), take the square root to tame the largest ones, and follow the average with a smooth. Flat means the same spread everywhere. Rising means bigger predictions come with bigger noise, which is common for concentrations, counts and sizes. The coefficient is still fine, but its standard error, CI and p-value are not, because the model assumes one noise level for all observations. Fixes: log-transform the outcome (often the natural scale for such data, next slides), or robust standard errors.</aside>
+</section>
+
+<!-- ============ 4c COOK'S DISTANCE ============ -->
+<section class="slide" id="cookdef">
+  <h1>Cook's distance: does one point <em>move the fit</em>?</h1>
+  <div class="controls"><div class="seg" id="ckN"><span class="lab">Add one point</span></div></div>
+  <div class="row" style="gap:22px">
+    <div class="col" style="flex:0 0 600px"><svg id="ckSvg" width="600" height="390"></svg></div>
+    <div class="col">
+      <p class="dread" style="margin-top:0"><b>Cook's distance</b> refits the model <b>without</b> one point and measures how far all the predictions move, relative to the model's noise.</p>
+      <p class="dread" style="margin-top:6px">It is large only when the point is <b>unusual in x</b> (high <i>leverage</i>) <b>and</b> <b>far from the line</b> (large residual).</p>
+      <table class="ttab" id="ckTab" style="margin-top:10px"></table>
+      <p class="dread" id="ckRead" style="margin-top:10px"></p>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · reading the diagnostics</span></div>
+  <aside class="notes">Thirty well-behaved points, plus one point you choose (pink). Solid line: the fit with that point; dashed: without it. Cook's distance turns the gap between the two lines into a number: D = Σ (ŷ with − ŷ without)² / (p · s²), the total squared shift of all predictions, scaled by the number of coefficients p and the residual variance s². Click through. A typical point: nothing. A point far from the line but in the middle of the x range: big residual, but the line barely tilts, because points in the middle have little leverage. A point at an extreme x that lies on the line: huge leverage, but it agrees with the others, so nothing moves. Only the last one, extreme x and off the line, drags the slope: that is what a spike in the Cook's plot means. 4/n is a common flag for "look at this row", not a rule for deleting it.</aside>
 </section>
 
 <!-- ============ 5 HANDS-ON ============ -->
@@ -317,6 +383,89 @@ hooks['residuals']={init(){
 
 /* ---- 4 four plots ---- */
 hooks['four']={init(){const {x,y}=gallery('none');diagPanels(d3.select('#frSvg'),olsDiag(x.map(v=>[1,v]),y),760,450,-1)}};
+
+/* ---- 4a Q-Q: how it is built ---- */
+hooks['qqdef']={init(){
+  const n=40,mk=kind=>{const r=mulberry32(12);let v=d3.range(n).map(()=>{const z=randn(r);
+      if(kind==='skew')return -Math.log(1-r());                                  // exponential: right-skewed
+      if(kind==='heavy')return z*(r()<0.15?4:1);                                 // 15% of values from a 4x wider normal
+      return z});const m=mean(v),s=sdS(v);return v.map(q=>(q-m)/s)};
+  const hs=d3.select('#qqHist'),qs=d3.select('#qqSvg'),gH=hs.append('g'),gQ=qs.append('g');
+  const READ={normal:'The points follow the line from end to end: <b>normal noise</b>. Small wiggles at the ends are expected with 40 points.',
+    skew:'The <b>top end bends up</b>: the largest residuals are larger than a normal would produce. That is <b>right skew</b>, as in concentrations or sizes.',
+    heavy:'<b>Both ends leave the line</b> in an S: extreme values in both directions are more common than a normal allows (<b>heavy tails</b>).'};
+  function draw(kind){gH.selectAll('*').remove();gQ.selectAll('*').remove();
+    const v=mk(kind),s=[...v].sort((a,b)=>a-b),q=s.map((_,i)=>normQuantile((i+.5)/n)),top=s.length-1;
+    // histogram with the normal curve
+    {const W=360,H=360,m={l:20,r:10,t:30,b:40},x=d3.scaleLinear().domain([-4,5]).range([m.l,W-m.r]);
+     const bins=d3.bin().domain(x.domain()).thresholds(d3.range(-4,5,.5))(v),y=d3.scaleLinear().domain([0,1.1*Math.max(.4,d3.max(bins,b=>b.length/(n*.5)))]).range([H-m.b,m.t]);
+     gH.append('text').attr('class','lbl').attr('x',m.l).attr('y',16).style('font-size','15px').text('The residuals, with a normal curve');
+     gH.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,9));
+     gH.append('text').attr('class','axlab').attr('x',(W+m.l)/2).attr('y',H-6).attr('text-anchor','middle').style('font-size','13px').text('standardized residual');
+     gH.append('g').selectAll('path').data(bins.filter(b=>b.length)).join('path').attr('fill',C.popL).attr('d',b=>barPath(x(b.x0)+.5,x(b.x1)-.5,y(0),y(b.length/(n*.5)),2));
+     const xs=d3.range(-4,5,.05);gH.append('path').attr('d',d3.line().x(d=>x(d)).y(d=>y(normPDF(d)))(xs)).attr('fill','none').attr('stroke',C.pc1).attr('stroke-width',2);
+     gH.append('circle').attr('cx',x(s[top])).attr('cy',y(0)-6).attr('r',6).attr('fill',C.sc1)}
+    // Q-Q
+    {const W=380,H=380,m={l:46,r:14,t:30,b:44},x=d3.scaleLinear().domain([-3,3]).range([m.l,W-m.r]),y=d3.scaleLinear().domain([-3.5,5]).range([H-m.b,m.t]);
+     gQ.append('text').attr('class','lbl').attr('x',m.l).attr('y',16).style('font-size','15px').text('The Q-Q plot');
+     gQ.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,6));gQ.append('g').attr('transform',`translate(${m.l},0)`).call(g=>axisL(g,y,6,W-m.l-m.r));
+     gQ.append('text').attr('class','axlab').attr('x',(W+m.l)/2).attr('y',H-6).attr('text-anchor','middle').style('font-size','13px').text('theoretical quantile (perfect normal)');
+     gQ.append('text').attr('class','axlab').attr('transform',`translate(12,${(H-m.b+m.t)/2}) rotate(-90)`).attr('text-anchor','middle').style('font-size','13px').text('actual residual, sorted');
+     gQ.append('line').attr('x1',x(-3)).attr('x2',x(3)).attr('y1',y(-3)).attr('y2',y(3)).attr('stroke',C.pc1).attr('stroke-width',1.5).attr('stroke-dasharray','5 4');
+     gQ.append('g').selectAll('circle').data(s).join('circle').attr('r',(d,i)=>i===top?6:4).attr('fill',(d,i)=>i===top?C.sc1:C.pc2).attr('opacity',(d,i)=>i===top?1:.75).attr('cx',(d,i)=>x(q[i])).attr('cy',d=>y(d));
+     gQ.append('text').attr('class','lbl pink').attr('x',x(q[top])-10).attr('y',y(s[top])+4).attr('text-anchor','end').style('font-size','13px').text(`largest: expected ${fmt1(q[top])}, actual ${fmt1(s[top])}`)}
+    document.getElementById('qqRead').innerHTML=READ[kind]}
+  segButtons('qqN',[['normal','Normal'],['skew','Right-skewed'],['heavy','Heavy-tailed']],'normal',draw);draw('normal');
+}};
+
+/* ---- 4b scale-location: how it is built ---- */
+hooks['sldef']={init(){
+  const READ={none:'The pink line is <b>flat</b>: the residuals are about the same size at every fitted value. Constant spread ✓.',
+    funnel:'The pink line <b>rises</b>: bigger predictions come with bigger noise. The estimates are fine, but their <b>SEs, CIs and p-values are not</b>. Fix: log-transform the outcome, or use robust standard errors.'};
+  const rs=d3.select('#slRes'),ss=d3.select('#slSvg'),gR=rs.append('g'),gS=ss.append('g');
+  function panel(g,W,H,xv,yv,title,ylab,zero,ymin){const m={l:44,r:12,t:30,b:44};
+    const x=d3.scaleLinear().domain(d3.extent(xv)).nice().range([m.l,W-m.r]),y=d3.scaleLinear().domain([ymin??d3.min(yv),d3.max(yv)]).nice().range([H-m.b,m.t]);
+    g.append('text').attr('class','lbl').attr('x',m.l).attr('y',16).style('font-size','15px').text(title);
+    g.append('g').attr('transform',`translate(0,${H-m.b})`).call(a=>axisB(a,x,5));g.append('g').attr('transform',`translate(${m.l},0)`).call(a=>axisL(a,y,5,W-m.l-m.r));
+    g.append('text').attr('class','axlab').attr('x',(W+m.l)/2).attr('y',H-6).attr('text-anchor','middle').style('font-size','13px').text('fitted value');
+    g.append('text').attr('class','axlab').attr('transform',`translate(12,${(H-m.b+m.t)/2}) rotate(-90)`).attr('text-anchor','middle').style('font-size','13px').text(ylab);
+    if(zero)g.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(0)).attr('y2',y(0)).attr('stroke',C.muted).attr('stroke-dasharray','4 3');
+    g.append('g').selectAll('circle').data(xv).join('circle').attr('r',3).attr('fill',C.pc2).attr('opacity',.55).attr('cx',d=>x(d)).attr('cy',(d,i)=>y(yv[i]));
+    g.append('path').attr('d',d3.line().x(d=>x(d[0])).y(d=>y(d[1]))(lowess(xv,yv))).attr('fill','none').attr('stroke',C.sc1).attr('stroke-width',2.5)}
+  function draw(p){gR.selectAll('*').remove();gS.selectAll('*').remove();
+    const {x,y}=gallery(p),f=olsDiag(x.map(v=>[1,v]),y),sl=f.std.map(v=>Math.sqrt(Math.abs(v)));
+    panel(gR,370,360,f.fitted,f.std,'Residuals vs fitted','standardized residual',true);
+    panel(gS,370,360,f.fitted,sl,'Scale-location','√|standardized residual|',false,0);
+    document.getElementById('slRead').innerHTML=READ[p]}
+  segButtons('slN',[['none','Constant'],['funnel','Growing with the fitted value']],'none',draw);draw('none');
+}};
+
+/* ---- 4c Cook's distance: refit without the point ---- */
+hooks['cookdef']={init(){
+  const base=(()=>{const r=mulberry32(4),x=[],y=[];for(let i=0;i<30;i++){const xi=10*r();x.push(xi);y.push(2+1.5*xi+2*randn(r))}return{x,y}})();
+  const EXTRA={typical:[5,9.6,'A typical point: nothing moves.'],
+    resid:[5,24,'Far from the line, but in the <b>middle</b> of the x range: a big residual, low leverage. The line shifts up a little but barely tilts. The 4/n rule still flags it: the flag means <b>look at this row</b>, not "delete it".'],
+    lev:[22,35,'At an <b>extreme x</b> but <b>on the line</b>: high leverage, tiny residual. It agrees with the others, so nothing moves.'],
+    both:[22,12,'Extreme x <b>and</b> off the line: it drags the slope. <b>This</b> is what a spike in the Cook\'s plot means. Check the row; don\'t just delete it.']};
+  const W=600,H=390,m={l:50,r:16,t:16,b:44},svg=d3.select('#ckSvg'),x=d3.scaleLinear().domain([0,24]).range([m.l,W-m.r]),y=d3.scaleLinear().domain([-5,40]).range([H-m.b,m.t]);
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,8));svg.append('g').attr('transform',`translate(${m.l},0)`).call(g=>axisL(g,y,6,W-m.l-m.r));
+  svg.append('g').selectAll('circle').data(base.x).join('circle').attr('r',4).attr('fill',C.pc2).attr('opacity',.6).attr('cx',d=>x(d)).attr('cy',(d,i)=>y(base.y[i]));
+  const fit0=ols(base.x.map(v=>[1,v]),base.y),ln=(c,cls)=>svg.append('line').attr('x1',x(0)).attr('x2',x(24)).attr('y1',y(c[0])).attr('y2',y(c[0]+c[1]*24)).attr('class',cls);
+  ln([fit0.coef[0].est,fit0.coef[1].est],'').attr('stroke',C.muted).attr('stroke-width',2).attr('stroke-dasharray','6 4');
+  const lw=svg.append('line').attr('stroke',C.sc1).attr('stroke-width',2.5),pt=svg.append('circle').attr('r',7).attr('fill',C.sc1).attr('stroke','#fff').attr('stroke-width',2);
+  const lg=svg.append('g').attr('transform',`translate(${m.l+10},${m.t+10})`);
+  [[C.sc1,'','fit with the pink point'],[C.muted,'6 4','fit without it']].forEach(([c,d,t],i)=>{lg.append('line').attr('x2',26).attr('y1',i*20).attr('y2',i*20).attr('stroke',c).attr('stroke-width',2.5).attr('stroke-dasharray',d||null);lg.append('text').attr('class','lbl').attr('x',32).attr('y',i*20+5).style('font-size','14px').text(t)});
+  function draw(k){const [px,py,txt]=EXTRA[k],X=[...base.x,px],Y=[...base.y,py],f=olsDiag(X.map(v=>[1,v]),Y),i=X.length-1,n=X.length,b0=f.coef[0].est,b1=f.coef[1].est;
+    lw.transition().duration(500).attr('x1',x(0)).attr('x2',x(24)).attr('y1',y(b0)).attr('y2',y(b0+b1*24));pt.transition().duration(500).attr('cx',x(px)).attr('cy',y(py));
+    const D=f.cook[i],flag=D>4/n;
+    document.getElementById('ckTab').innerHTML=`<tr><th>The pink point</th><th></th></tr>
+      <tr><td>Standardized residual (far from the line?)</td><td>${fmt2(f.std[i])}</td></tr>
+      <tr><td>Leverage (unusual x?)</td><td>${fmt2(f.h[i])} <small style="color:var(--muted)">(average ${fmt2(2/n)})</small></td></tr>
+      <tr><td>Cook's distance</td><td class="${flag?'ch':''}"><b>${fmt2(D)}</b> <small style="color:var(--muted)">flag above 4/n = ${fmt2(4/n)}</small></td></tr>
+      <tr><td>Slope with / without</td><td>${fmt2(b1)} / ${fmt2(fit0.coef[1].est)}</td></tr>`;
+    document.getElementById('ckRead').innerHTML=txt}
+  segButtons('ckN',[['typical','Typical'],['resid','Far from the line'],['lev','Extreme x, on the line'],['both','Extreme x, off the line']],'typical',draw);draw('typical');
+}};
 
 /* ---- 6 gallery ---- */
 hooks['gallery']={init(){
