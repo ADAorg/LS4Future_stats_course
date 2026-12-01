@@ -113,7 +113,13 @@ ul.clean.x li::before{background:var(--sc1);border-radius:2px;transform:rotate(4
 .stepbox h3{font-weight:400;font-size:24px;margin:0 0 8px;color:var(--pc2)}
 .stepbox p{font-size:19px;line-height:1.5;margin:0 0 10px}
 </style>
-<style>.big-p{font-size:46px;font-variant-numeric:tabular-nums;color:var(--pc2)}</style>
+<style>.big-p{font-size:46px;font-variant-numeric:tabular-nums;color:var(--pc2)}
+.trsteps{list-style:none;padding:0;margin:0 0 8px}
+.trsteps li{font-size:16px;line-height:1.35;color:var(--muted);padding:5px 0 5px 12px;border-left:3px solid var(--line);margin-bottom:4px}
+.trsteps li b{color:inherit}
+.trsteps li.on{color:var(--ink);border-left-color:var(--pc2)}
+.trsteps li.on b{color:var(--pc1)}
+.trsteps li.take{color:var(--ink);border-left-color:var(--sc1);font-size:17px}</style>
 </head>
 <body>
 <div id="viewport"><div id="stage">
@@ -222,6 +228,29 @@ ul.clean.x li::before{background:var(--sc1);border-radius:2px;transform:rotate(4
 </section>
 
 <!-- ============ 6 TWO WORLDS ============ -->
+<section class="slide" id="trials">
+  <h1>Two worlds, <em>100 trials each</em>.</h1>
+  <div class="controls">
+    <button class="btn primary" id="trNext">Next step ›</button>
+    <button class="btn" id="trRestart">Restart</button>
+    <span style="width:18px"></span>
+    <span id="trLock" style="display:inline-flex;gap:12px;align-items:center;opacity:.35;pointer-events:none;transition:opacity .3s">
+      <span class="seg"><span class="lab">Patients per group</span></span>
+      <input type="range" id="trSlider" min="0" max="9" step="1" value="2" style="width:200px;accent-color:#9933ff">
+      <span class="num" id="trN" style="font-size:20px;min-width:40px"></span>
+      <span class="seg" id="trEff"><span class="lab">True effect</span></span>
+    </span>
+  </div>
+  <div class="row" style="gap:22px">
+    <div class="col" style="flex:0 0 800px"><svg id="trSvg" width="800" height="440"></svg></div>
+    <div class="col">
+      <ol class="trsteps" id="trSteps"></ol>
+    </div>
+  </div>
+  <div class="footer"><img src="data:image/png;base64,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" alt="GIMM"><span class="kicker">Power, step by step</span></div>
+  <aside class="notes">Click "Next step" five times and read each step out. Each dot is one simulated trial with 20 patients per group: its estimated drug effect. (1) Top row: if the drug does nothing, estimates still scatter around 0. (2) The bar: the dashed lines are placed so only 5 of these 100 no-effect trials cross them; those are the false alarms, α = 5%. (3) Bottom row: if the drug truly works, the same scatter is shifted 5 mm to the right. (4) Power: count the purple trials beyond the same bar, about 20 of 100. The other 80 trials would report "not significant" about a drug that works. (5) Now the slider and effect buttons unlock. Add patients: both rows tighten (SE ∝ 1/√n), the bar moves in, and more purple trials clear it. A bigger effect shifts the bottom row further. The same 100 random trials are reused at every n, so the change you see is only the effect of n. The next slide shows the same picture as smooth curves, the way textbooks draw it.</aside>
+</section>
+
 <section class="slide" id="worlds">
   <h1>Why power grows: <em>two worlds</em>.</h1>
   <div class="controls">
@@ -713,6 +742,61 @@ hooks['room']={init(){
 }};
 
 /* ---- 6 two worlds ---- */
+/* ---- 5b trials: two worlds as 100 simulated trials each, revealed step by step ---- */
+hooks['trials']={init(){
+  const steps=[5,10,20,30,50,75,100,150,200,400],W=800,H=440,m={l:20,r:20,t:14,b:46},K=100,z=1.96;
+  const x=d3.scaleLinear().domain([-16,22]).range([m.l,W-m.r]);
+  const P=[{y0:m.t+22,y1:196,lab:'If the drug does nothing'},{y0:236,y1:H-m.b-8,lab:'If the drug works'}];
+  const svg=d3.select('#trSvg');
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,10));
+  svg.append('text').attr('class','axlab').attr('x',(W+m.l)/2).attr('y',H-8).attr('text-anchor','middle').text('Estimated drug effect in one trial (mm smaller tumours)');
+  P.forEach((p,i)=>{p.g=svg.append('g').attr('opacity',i?0:1);
+    p.g.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',p.y1+5).attr('y2',p.y1+5).attr('stroke',C.line);
+    p.t=p.g.append('text').attr('class',i?'lbl purple':'lbl').attr('x',m.l).attr('y',p.y0-6).text(p.lab);
+    p.dots=p.g.append('g')});
+  svg.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',P[0].y0).attr('y2',P[0].y1+5).attr('stroke',C.ink2).attr('stroke-width',1).attr('stroke-dasharray','2 3');
+  const bar=svg.append('g').attr('opacity',0);
+  // the bar: one segment per panel and side, so it never runs through the panel labels
+  const seg=()=>bar.append('line').attr('stroke',C.pc1).attr('stroke-width',1.6).attr('stroke-dasharray','5 4');
+  const cut=[[seg(),seg()],[seg(),seg()]];  // [side][panel]
+  const barLab=bar.append('text').attr('class','lbl').attr('y',P[0].y0-6);
+  // the same 100 random trials in each world at every n; seed picked so exactly 5 of the no-effect trials are false alarms
+  const zs=s=>{const r=mulberry32(s);return d3.range(K).map(()=>randn(r))};
+  let s0=1,z0=zs(s0);while(z0.filter(v=>Math.abs(v)>z).length!==5)z0=zs(++s0);
+  const z1=zs(2024);
+  let step=1,eff=EFF;const sl=document.getElementById('trSlider');
+  const TXT=()=>{const n=steps[+sl.value],se=SDTS*Math.sqrt(2/n),c=z*se,k=z1.filter(v=>eff+v*se>c).length,
+    exp=Math.round(100*(1-normCDF((c-eff)/se)+normCDF((-c-eff)/se)));return[
+    `<b>1 · If the drug does nothing</b>, 100 trials of ${n} patients per group still scatter around 0: noise.`,
+    `<b>2 · Set the bar</b> (dashed) so only <span style="color:var(--sc1)"><b>5 of 100</b></span> cross it: false alarms, α = 5%.`,
+    `<b>3 · If the drug works</b>, the same scatter shifts ${eff} mm to the right.`,
+    `<b>4 · Power</b>: <span style="color:var(--pc2)"><b>${k} of 100</b></span> clear the same bar (expected ${exp}%). The other ${K-k} say "not significant" about a drug that works.`,
+    `<b>5 · Add patients:</b> both rows tighten, the bar moves in, more trials clear it. Try the slider.`]};
+  function stack(vals,p){const d=9,cnt=new Map(),pos=vals.map(v=>{const k=Math.round(x(v)/d);const c=cnt.get(k)||0;cnt.set(k,c+1);return{cx:k*d,i:c}});
+    const mx=d3.max([...cnt.values()]),st=Math.min(d,(p.y1-p.y0-4)/mx);return pos.map(q=>({cx:q.cx,cy:p.y1-q.i*st}))}
+  function draw(){
+    const n=steps[+sl.value],se=SDTS*Math.sqrt(2/n),c=z*se;document.getElementById('trN').textContent=n;
+    const e0=z0.map(v=>v*se),e1=z1.map(v=>eff+v*se),q0=stack(e0,P[0]),q1=stack(e1,P[1]);
+    P[0].dots.selectAll('circle').data(e0).join('circle').attr('r',4).transition().duration(400).attr('cx',(_,i)=>q0[i].cx).attr('cy',(_,i)=>q0[i].cy)
+      .attr('fill',v=>step>=2&&Math.abs(v)>c?C.sc1:C.pop).attr('opacity',v=>step>=2&&Math.abs(v)<=c?.55:.9);
+    P[1].dots.selectAll('circle').data(e1).join('circle').attr('r',4).transition().duration(400).attr('cx',(_,i)=>q1[i].cx).attr('cy',(_,i)=>q1[i].cy)
+      .attr('fill',C.pc2).attr('opacity',v=>step<4?.75:(v>c?1:.22));
+    P[1].g.transition().duration(400).attr('opacity',step>=3?1:0);P[1].t.text(`If the drug works (${eff} mm)`);
+    bar.transition().duration(400).attr('opacity',step>=2?1:0);
+    cut.forEach((side,i)=>side.forEach((l,j)=>l.transition().duration(400).attr('x1',x(i?c:-c)).attr('x2',x(i?c:-c))
+      .attr('y1',P[j].y0).attr('y2',P[j].y1+5).attr('opacity',j===0||step>=3?1:0)));
+    barLab.transition().duration(400).attr('x',x(c)+6).text(`the bar: ±${fmt1(c)} mm`);
+    const t=TXT();document.getElementById('trSteps').innerHTML=t.slice(0,step).map((s,i)=>`<li class="${i===step-1?'on':''}">${s}</li>`).join('')
+      +(step>=5?'<li class="take"><b>Noise sets the bar; power is how often the real effect clears it.</b></li>':'');
+    const lock=document.getElementById('trLock');lock.style.opacity=step>=5?1:.35;lock.style.pointerEvents=step>=5?'auto':'none';
+    document.getElementById('trNext').disabled=step>=5;
+  }
+  sl.oninput=draw;segButtons('trEff',[[3,'3 mm'],[5,'5 mm'],[10,'10 mm']],eff,v=>{eff=v;draw()});
+  document.getElementById('trNext').onclick=()=>{step=Math.min(5,step+1);draw()};
+  document.getElementById('trRestart').onclick=()=>{step=1;sl.value=2;draw()};
+  draw();
+}};
+
 hooks['worlds']={init(){
   const steps=[5,10,20,30,50,75,100,150,200,400];let eff=5;
   const W=840,H=420,m={l:30,r:20,t:30,b:50};
