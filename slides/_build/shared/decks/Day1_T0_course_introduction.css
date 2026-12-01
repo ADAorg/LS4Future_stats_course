@@ -9,18 +9,6 @@
 .quote span{display:block;font-style:normal;font-size:14px;letter-spacing:.1em;color:var(--muted);margin-top:4px}
 .free{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;letter-spacing:.1em;color:var(--muted)}
 .free i{display:block;height:8px;border-radius:4px;background:var(--pc2)}
-.sub{display:flex;align-items:center;gap:20px;margin:0 0 12px}
-.sub .btn{margin-left:auto}
-.sub p{font-size:24px;line-height:1.3;color:var(--ink);margin:0}
-.eq{display:flex;align-items:stretch;gap:8px}
-.eqp{flex:1;background:var(--wash);border-radius:14px;padding:12px 14px 10px}
-.eqp .t,.road .t{font-size:13px;letter-spacing:.1em;color:var(--pc2)}
-.eqp svg{display:block;margin:4px auto 0}
-.eqp p{font-size:16px;line-height:1.35;margin:2px 0 0;color:var(--ink2)}
-.eq .op{align-self:center;font-size:44px;color:var(--pop);width:28px;text-align:center}
-.road{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
-.road h3{font-weight:400;font-size:22px;margin:2px 0 2px;color:var(--pc1)}
-.road p{font-size:16.5px;line-height:1.35;margin:0;color:var(--ink2)}
 .obj{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin-top:6px}
 .obj div{display:flex;gap:12px;align-items:flex-start;font-size:19px;line-height:1.38}
 .obj .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--pc2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:1px}

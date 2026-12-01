@@ -50,29 +50,9 @@
       <p class="small" id="hkMsg"></p>
     </div>
   </div>
+  <p class="callout" style="margin-top:14px"><b>A result is a fact about one sample, not about the world.</b> The aim is not certainty: it is to know <i>how</i> uncertain we are, and to say so.</p>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Why this course</span></div>
-  <aside class="notes">Press run a few times. The true difference in the full trial is about 5 mm, yet small studies flip between "significant" and "not significant", and the estimated difference jumps around. Then add 100 studies: only a minority are significant, although the effect is real. Everything in Day 1 explains this slide: sampling variability, confidence intervals, p-values, power. The rest of the course builds on it.</aside>
-</section>
-
-<!-- ============ 2b WHAT STATISTICS IS ============ -->
-<section class="slide" id="idea">
-  <h1>Statistics is <em>reasoning under uncertainty</em>.</h1>
-  <div class="sub"><p>A result is a fact about <b>one sample</b>, not about the world.</p><button class="btn" id="eqRun">↻ run the experiment again</button></div>
-  <div class="eq">
-    <div class="eqp"><span class="t">WHAT IS TRUE</span><svg id="eqTrue" width="300" height="175"></svg><p>What you want to know. Never observed.</p></div>
-    <div class="op">+</div>
-    <div class="eqp"><span class="t">NOISE</span><svg id="eqNoise" width="300" height="175"></svg><p>Animals, days, hands, batches. Always there.</p></div>
-    <div class="op">=</div>
-    <div class="eqp"><span class="t">WHAT YOU MEASURE</span><svg id="eqData" width="300" height="175"></svg><p>All you ever get, and different every time.</p></div>
-  </div>
-  <div class="road">
-    <div><span class="t">DAY 1</span><h3>Quantify the noise</h3><p>How far could this result be from the truth?</p></div>
-    <div><span class="t">DAY 2</span><h3>Model the signal</h3><p>Separate the effect from everything else that varies.</p></div>
-    <div><span class="t">DAY 3</span><h3>Decide and design</h3><p>Act on uncertain answers, and plan for better ones.</p></div>
-  </div>
-  <p class="callout" style="margin-top:16px"><b>The aim is not certainty.</b> It is to know <i>how</i> uncertain we are, and to say so.</p>
-  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Why this course</span></div>
-  <aside class="notes">Link back to the hook: every run was a legitimate study, and every run gave a different answer. Read the equation left to right: there is a true difference between the groups (pink, as in the hook), there is noise, and what we measure is the sum. We only ever see the right-hand panel. Press "run again": the truth stays put, the noise and the data change. The truth could also be "no difference"; we do not know in advance, and that is the point. The three days map onto this: Day 1 quantifies the noise, Day 2 models the signal, Day 3 is about deciding and designing under uncertainty.</aside>
+  <aside class="notes">Press run a few times. The true difference in the full trial is about 5 mm, yet small studies flip between "significant" and "not significant", and the estimated difference jumps around. Then add 100 studies: only a minority are significant, although the effect is real. Everything in Day 1 explains this slide: sampling variability, confidence intervals, p-values, power. The rest of the course builds on it. Close on the callout: every run was a legitimate study and each gave a different answer, because a result is a fact about one sample. The three days follow from this: Day 1 quantifies the uncertainty, Day 2 models what is going on, Day 3 is about deciding and designing under uncertainty.</aside>
 </section>
 
 <!-- ============ 2c FOOLING OURSELVES ============ -->
@@ -332,27 +312,6 @@ hooks['fool']={init(){
   // 4 · many cells, three mice
   {const s=d3.select('#fl4'),y=v=>50-v*14,M=[-0.7,0.6,-0.1];
    M.forEach((m,i)=>{const cx=35+i*50;for(let j=0;j<26;j++)dot(s,cx+(r()-.5)*28,y(m+nz()*.45),C.pop,2,.7);dot(s,cx,y(m),C.pc2,6,1);lab(s,cx,H-6,`mouse ${i+1}`)})}
-}};
-
-/* ---- 2b idea: what is true + noise = what you measure ---- */
-hooks['idea']={init(){
-  const W=300,H=175,m={t:12,b:26},n=12,TRUE=[10,14],SD=2.4;
-  const xg=d3.scalePoint().domain([0,1]).range([85,215]),yd=d3.scaleLinear().domain([2,22]).range([H-m.b,m.t]),yn=d3.scaleLinear().domain([-8,8]).range([H-m.b,m.t]);
-  const base=(svg,y0)=>{svg.append('line').attr('x1',20).attr('x2',W-20).attr('y1',y0).attr('y2',y0).attr('stroke',C.line);
-    ['control','treated'].forEach((s,i)=>svg.append('text').attr('class','axlab').attr('x',xg(i)).attr('y',H-4).attr('text-anchor','middle').style('font-size','14px').text(s))};
-  const bar=(g,x,y,col,w=3)=>g.append('line').attr('x1',x-34).attr('x2',x+34).attr('y1',y).attr('y2',y).attr('stroke',col).attr('stroke-width',w).attr('stroke-linecap','round');
-  const sT=d3.select('#eqTrue'),sN=d3.select('#eqNoise'),sD=d3.select('#eqData');
-  base(sT,H-m.b);base(sD,H-m.b);base(sN,H-m.b);
-  sN.append('line').attr('x1',30).attr('x2',W-30).attr('y1',yn(0)).attr('y2',yn(0)).attr('stroke',C.pop).attr('stroke-dasharray','4 4');
-  TRUE.forEach((v,i)=>bar(sT,xg(i),yd(v),C.sc1,4));
-  sT.append('text').attr('class','lbl pink').attr('x',W/2).attr('y',m.t+8).attr('text-anchor','middle').style('font-size','14px').text('difference: unknown');
-  const gN=sN.append('g'),gD=sD.append('g');
-  function draw(){const pts=[];for(let i=0;i<2;i++)for(let j=0;j<n;j++)pts.push({g:i,e:randn()*SD,jx:(R()-.5)*44});
-    gN.selectAll('*').remove();gD.selectAll('*').remove();
-    gN.selectAll('circle').data(pts).join('circle').attr('r',4).attr('cx',d=>xg(d.g)+d.jx).attr('cy',d=>yn(d.e)).attr('fill',C.pop).attr('opacity',.85);
-    gD.selectAll('circle').data(pts).join('circle').attr('r',4).attr('cx',d=>xg(d.g)+d.jx).attr('cy',d=>yd(TRUE[d.g]+d.e)).attr('fill',C.pc2).attr('opacity',.8);
-    [0,1].forEach(i=>bar(gD,xg(i),yd(TRUE[i]+mean(pts.filter(d=>d.g===i).map(d=>d.e))),C.pc1,3))}
-  document.getElementById('eqRun').onclick=draw;draw();
 }};
 
 startDeck(hooks);
