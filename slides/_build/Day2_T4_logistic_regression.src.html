@@ -10,6 +10,21 @@
 .ttab th{font-weight:400;font-size:13px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
 .ttab td{padding:7px 8px;border-bottom:1px solid var(--line)}
 .ttab td.hi{color:var(--sc1)} .ttab td.pu{color:var(--pc2)}
+.pipe{display:flex;align-items:stretch;gap:8px;margin:0 0 10px}
+.pipe .pp{flex:1;background:var(--wash);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.pipe .pp.link{background:#fff;border:2px solid var(--sc1)}
+.pipe .t{font-size:11.5px;letter-spacing:.08em;color:var(--pc2)}
+.pipe .link .t{color:var(--sc1)}
+.pipe .m{font-size:20px;color:var(--ink);white-space:nowrap}
+.pipe .ar{align-self:center;color:var(--pop);font-size:24px}
+.mtab{border-collapse:collapse;width:100%;font-size:16.5px;line-height:1.3}
+.mtab th{font-weight:400;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--pc2);text-align:left;padding:4px 10px;border-bottom:1px solid var(--line)}
+.mtab td{padding:5px 10px;border-bottom:1px solid var(--line);color:var(--ink)}
+.mtab td:first-child{color:var(--muted);font-size:14.5px;width:190px}
+.mtab small{color:var(--muted);font-size:13.5px}
+.mtab tr.lk td{background:#fff5f9}
+.mtab tr.lk td:first-child{color:var(--sc1)}
+.mtab .eq{font-size:19px}
 .scale-read{font-size:22px;line-height:1.6;font-variant-numeric:tabular-nums}
 .scale-read b{font-weight:400;color:var(--pc2)}
 .scale-read .k{display:inline-block;width:150px;color:var(--ink2);font-size:18px}
@@ -93,6 +108,31 @@
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · step 3 of 3</span></div>
   <aside class="notes">Drag the slider. The two dots are a patient at size x and one 10 mm larger. Their odds ratio stays fixed (exp(10 × b₁)) along the whole curve. But the gap in probability is small at the flat ends of the S and largest in the steep middle. That's why an odds ratio alone doesn't tell a clinician "how much more likely": you need a starting probability.</aside>
+</section>
+
+<!-- ============ 5b LINEAR vs LOGISTIC: THE MATH ============ -->
+<section class="slide" id="glm">
+  <h1>Linear vs logistic: same line, different <em>link</em>.</h1>
+  <div class="pipe">
+    <div class="pp"><span class="t">PREDICTORS</span><span class="m"><i>x</i><sub>1</sub>, …, <i>x<sub>k</sub></i></span></div><span class="ar">→</span>
+    <div class="pp"><span class="t">LINEAR PREDICTOR · SAME IN BOTH</span><span class="m"><i>η</i> = <i>b</i><sub>0</sub> + <i>b</i><sub>1</sub><i>x</i><sub>1</sub> + … + <i>b<sub>k</sub>x<sub>k</sub></i></span></div><span class="ar">→</span>
+    <div class="pp link"><span class="t">THE LINK · WHERE THEY DIFFER</span><span class="m"><i>g</i>(mean) = <i>η</i></span></div><span class="ar">→</span>
+    <div class="pp"><span class="t">OUTCOME DISTRIBUTION</span><span class="m">Normal or Bernoulli</span></div>
+  </div>
+  <table class="mtab">
+    <tr><th></th><th>Linear regression</th><th>Logistic regression</th></tr>
+    <tr><td>Outcome <i>y</i></td><td>a measurement (any number)</td><td>0 or 1 (no / yes)</td></tr>
+    <tr><td>What is modelled</td><td>the mean: <i>μ</i> = E[<i>y</i> | <i>x</i>]</td><td>the probability: <i>p</i> = P(<i>y</i> = 1 | <i>x</i>) <small>(also the mean of a 0/1 outcome)</small></td></tr>
+    <tr class="lk"><td>Link <i>g</i></td><td>identity: <span class="eq"><i>μ</i> = <i>η</i></span></td><td>logit: <span class="eq">log( <i>p</i> / (1 − <i>p</i>) ) = <i>η</i></span></td></tr>
+    <tr class="lk"><td>Back to the outcome scale</td><td><span class="eq"><i>μ</i> = <i>η</i></span> <small>(nothing to undo)</small></td><td><span class="eq"><i>p</i> = 1 / (1 + <i>e</i><sup>−<i>η</i></sup>)</span> <small>(the S-curve)</small></td></tr>
+    <tr><td>Noise</td><td><i>y</i> = <i>μ</i> + <i>ε</i>, &nbsp;<i>ε</i> ~ Normal(0, <i>σ</i><sup>2</sup>)</td><td><i>y</i> ~ Bernoulli(<i>p</i>): no separate error term; variance <i>p</i>(1 − <i>p</i>) is set by <i>p</i></td></tr>
+    <tr><td>Fitted by</td><td>least squares</td><td>maximum likelihood (iterative)</td></tr>
+    <tr><td><i>b</i><sub>1</sub> means</td><td>+1 in <i>x</i> adds <i>b</i><sub>1</sub> to the mean</td><td>+1 in <i>x</i> adds <i>b</i><sub>1</sub> to the log-odds: multiplies the odds by <i>e</i><sup><i>b</i><sub>1</sub></sup> (odds ratio)</td></tr>
+    <tr><td>Predictions</td><td>any number, even impossible ones</td><td>always between 0 and 1</td></tr>
+  </table>
+  <p class="callout" style="margin-top:10px;font-size:17px">Both are <b>generalized linear models</b>: a linear predictor, a link, and a distribution. Count models (next topic) use a <b>log</b> link with a Poisson or negative binomial distribution.</p>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · the math behind it</span></div>
+  <aside class="notes">This is the morning's model and the afternoon's model on one slide. Read the pipeline left to right. Both start from the same linear predictor η, the b₀ + b₁x you already know. The only new piece is the link function g, which says on which scale η is a straight line. Linear regression uses the identity link: the mean itself is the straight line, which is why its predictions can run off to −∞ or +∞. Logistic regression puts the straight line on the log-odds of the probability; inverting the logit gives p = 1/(1 + e^(−η)), the S-curve from two slides ago, which can never leave 0–1. The second difference is the noise. Linear regression adds normal noise with its own variance σ². A 0/1 outcome has no separate error term: once you know p, the variance p(1 − p) is fixed, which is why logistic regression has no σ and is fitted by maximum likelihood rather than least squares (for normal noise, least squares is maximum likelihood too). Interpretation follows from where the line lives: b₁ adds to the mean in linear regression, adds to the log-odds in logistic regression, and exponentiating turns that into a multiplicative odds ratio. Same recipe next session: log link plus Poisson or negative binomial for counts.</aside>
 </section>
 
 <!-- ============ 6 HANDS-ON ============ -->
