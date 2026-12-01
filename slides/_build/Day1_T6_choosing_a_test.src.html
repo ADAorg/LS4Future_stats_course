@@ -78,6 +78,27 @@
   <aside class="notes">The previous slide said to compare t with a t distribution. This is why it is a t distribution and not a normal one. If we knew the true SD of the population, the mean divided by its standard error would follow a normal curve and 1.96 would be the right cutoff. But we never know it: we estimate it from the same data. With few observations the estimated SD is noisy and often too small, which makes the ratio too large. Pick n = 3 and look at the histogram: the bars sit well outside the dashed normal curve, and using the normal cutoff of 1.96 would call about 1 study in 5 significant when there is nothing going on. The purple t curve with n - 1 degrees of freedom matches the bars; its cutoff is 4.3 at n = 3. Raise n to 30 and the two curves are almost the same, which is why the difference matters mainly for small samples such as the 6 to 12 animals per group that are typical in the lab. History: William Sealy Gosset (1876-1937) was a chemist and brewer at the Guinness brewery in Dublin, which hired scientists to make beer quality less dependent on guesswork. He had to judge barley varieties and hop batches from very small samples, found that the normal curve misled him, and derived the correct distribution (published in Biometrika in 1908). Guinness did not allow employees to publish under their own names, so he used the pseudonym "Student". Ronald Fisher later gave it the form we use, the t-test.</aside>
 </section>
 
+<!-- ============ 2'c PAIRED POWER ============ -->
+<section class="slide" id="pair-power">
+  <h1>Paired data: the paired test has <em>more power</em>.</h1>
+  <div class="controls">
+    <div class="seg" id="ppR"><span class="lab">Correlation between a subject's two measurements</span></div><span style="width:14px"></span>
+    <button class="btn" id="ppNew">New sample</button>
+  </div>
+  <div class="row" style="gap:22px">
+    <div class="col" style="flex:0 0 470px"><svg id="ppSlope" width="470" height="370"></svg><p class="tiny" style="margin:2px 0 0">One simulated experiment: 10 subjects measured twice. The true effect is 0.8 SD. Lines join the same subject.</p></div>
+    <div class="col" style="flex:0 0 400px"><svg id="ppBars" width="400" height="370"></svg><p class="tiny" style="margin:2px 0 0">Simulated power: 2,000 experiments of the same design.</p></div>
+    <div class="col" style="flex:1">
+      <div class="stat"><span class="k">THIS SAMPLE: UNPAIRED t-TEST</span><span class="v num" id="ppPu"></span></div>
+      <div class="stat"><span class="k" style="color:var(--pc2)">THIS SAMPLE: PAIRED t-TEST</span><span class="v num" id="ppPp"></span></div>
+      <p class="small" style="margin:10px 0 8px;font-size:16.5px">The paired test works on each subject's <b>own difference</b>, so the differences <i>between</i> subjects drop out. The unpaired test keeps them as noise.</p>
+      <p class="callout" style="font-size:17px" id="ppMsg"></p>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · pairing buys power</span></div>
+  <aside class="notes">Same design, same true effect (0.8 SD), 10 subjects measured before and after. The only thing that changes is how strongly a subject's two measurements are correlated: how much of the spread is just "some mice are big and some are small". Start at 0: the lines are a tangle, the two tests have about the same power (the paired one is slightly worse, because it has half the degrees of freedom). Raise it to 0.8: the lines run almost parallel, the paired test detects the effect about 9 times out of 10 while the unpaired test, which ignores the pairing, still misses it more than half the time. The reason is the standard error: the paired test's noise is the SD of the differences, sigma times the square root of 2(1 - rho), which shrinks as rho grows; the unpaired test's noise stays at sigma times the square root of 2. Take-away: if the design is paired (same subject twice, matched pairs, left/right sides), analyse it as paired. The rule is about the design, not about which test gives the smaller p: you may not pick the paired test just because it wins. Pair in the design when you can, and then the analysis follows. The "this sample" p-values are one draw and vary a lot; click "New sample" a few times to see that the paired p-value is usually the smaller one.</aside>
+</section>
+
 <!-- ============ 2'a ANOVA ============ -->
 <section class="slide" id="anova">
   <h1>ANOVA: three or more <em>groups</em>.</h1>
@@ -502,6 +523,51 @@ hooks['why-t']={init(){
   }
   segButtons('wtN',[[3,'3'],[5,'5'],[10,'10'],[30,'30']],3,v=>draw(v));
   draw(3);
+}};
+
+/* ---- 2'c pair-power: paired vs unpaired t-test on paired data, by correlation ---- */
+hooks['pair-power']={init(){
+  const n=10,delta=0.8,S=2000;let rho=0.8,z=draw0(mulberry32(9));
+  function draw0(r){return{b:Array.from({length:n},()=>randn(r)),e1:Array.from({length:n},()=>randn(r)),e2:Array.from({length:n},()=>randn(r))}}
+  const gen=(zz,rh)=>{const a=Math.sqrt(rh),b=Math.sqrt(1-rh);return{pre:zz.b.map((v,i)=>a*v+b*zz.e1[i]),post:zz.b.map((v,i)=>delta+a*v+b*zz.e2[i])}};
+  const power=rh=>{let pu=0,pp=0;for(let s=0;s<S;s++){const d=gen(draw0(R),rh);if(welch(d.pre,d.post).p<0.05)pu++;if(pairedT(d.pre,d.post).p<0.05)pp++}return[pu/S,pp/S]};
+  // left: slope graph
+  const W=470,H=370,m={l:54,r:40,t:30,b:44},sv=d3.select('#ppSlope');
+  const y=d3.scaleLinear().domain([-3.6,4.6]).range([H-m.b,m.t]),xs={a:150,b:350};
+  sv.append('g').attr('transform',`translate(${m.l},0)`).call(g=>axisL(g,y,6,W-m.l-m.r));
+  sv.append('text').attr('class','lbl').attr('x',xs.a).attr('y',H-14).attr('text-anchor','middle').text('Before');
+  sv.append('text').attr('class','lbl purple').attr('x',xs.b).attr('y',H-14).attr('text-anchor','middle').text('After');
+  const lines=sv.append('g'),dA=sv.append('g'),dB=sv.append('g');
+  const mk=[sv.append('rect'),sv.append('rect')].map(r=>r.attr('width',44).attr('height',4).attr('rx',2).attr('fill',C.sc1));
+  // right: power bars
+  const BW=400,BH=370,bm={l:50,r:20,t:30,b:64},bv=d3.select('#ppBars');
+  const yb=d3.scaleLinear().domain([0,1]).range([BH-bm.b,bm.t]),xb=d3.scaleBand().domain(['u','p']).range([bm.l+10,BW-bm.r]).padding(0.35);
+  bv.append('g').attr('transform',`translate(${bm.l},0)`).call(g=>g.call(d3.axisLeft(yb).ticks(5).tickFormat(d3.format('.0%')).tickSize(4)).attr('class','axis'));
+  bv.append('line').attr('x1',bm.l).attr('x2',BW-bm.r).attr('y1',yb(.8)).attr('y2',yb(.8)).attr('stroke',C.pc1).attr('stroke-dasharray','5 4').attr('stroke-width',1.3);
+  bv.append('text').attr('class','lbl').attr('x',bm.l+8).attr('y',yb(.8)-5).attr('text-anchor','start').style('font-size','13px').text('80% power');
+  [['u','Unpaired','(ignores pairing)'],['p','Paired','(uses pairing)']].forEach(([k,a,b2])=>{
+    bv.append('text').attr('class','lbl'+(k==='p'?' purple':'')).attr('x',xb(k)+xb.bandwidth()/2).attr('y',BH-bm.b+22).attr('text-anchor','middle').text(a);
+    bv.append('text').attr('class','tiny').attr('x',xb(k)+xb.bandwidth()/2).attr('y',BH-bm.b+40).attr('text-anchor','middle').style('font-size','13px').text(b2)});
+  const bar={u:bv.append('path').attr('fill',C.pop),p:bv.append('path').attr('fill',C.pc2)},val={u:bv.append('text'),p:bv.append('text')};
+  Object.values(val).forEach(t=>t.attr('class','lbl').attr('text-anchor','middle').style('font-size','18px'));
+  function sample(){
+    const d=gen(z,rho),zy=d.pre.map((v,i)=>({i,a:v,b:d.post[i]}));
+    lines.selectAll('line').data(zy).join('line').transition().duration(500).attr('x1',xs.a).attr('x2',xs.b).attr('y1',e=>y(e.a)).attr('y2',e=>y(e.b)).attr('stroke',C.pop).attr('stroke-width',1.6).attr('opacity',.75);
+    dA.selectAll('circle').data(zy).join('circle').attr('r',5).attr('fill',C.pop).attr('cx',xs.a).transition().duration(500).attr('cy',e=>y(e.a));
+    dB.selectAll('circle').data(zy).join('circle').attr('r',5).attr('fill',C.pc2).attr('cx',xs.b).transition().duration(500).attr('cy',e=>y(e.b));
+    mk[0].transition().duration(500).attr('x',xs.a-22).attr('y',y(mean(d.pre))-2);mk[1].transition().duration(500).attr('x',xs.b-22).attr('y',y(mean(d.post))-2);
+    document.getElementById('ppPu').textContent='p = '+fmtP(welch(d.pre,d.post).p);
+    document.getElementById('ppPp').textContent='p = '+fmtP(pairedT(d.pre,d.post).p);
+  }
+  function bars(){
+    const [pu,pp]=power(rho);
+    [['u',pu],['p',pp]].forEach(([k,v])=>{bar[k].transition().duration(500).attr('d',barPath(xb(k),xb(k)+xb.bandwidth(),yb(0),yb(v),4));val[k].transition().duration(500).attr('x',xb(k)+xb.bandwidth()/2).attr('y',yb(v)-8).text(`${Math.round(100*v)}%`)});
+    document.getElementById('ppMsg').innerHTML=rho<0.2?'No correlation: pairing has nothing to remove. The paired test even loses a little (half the degrees of freedom).':`Correlation ${rho}: the unpaired test finds the effect in ${Math.round(100*pu)}% of experiments, the paired test in <b>${Math.round(100*pp)}%</b>.`;
+  }
+  const upd=()=>{sample();bars()};
+  segButtons('ppR',[[0,'0'],[0.5,'0.5'],[0.8,'0.8'],[0.95,'0.95']],rho,v=>{rho=v;upd()});
+  document.getElementById('ppNew').onclick=()=>{z=draw0(R);upd()};
+  upd();
 }};
 
 /* ---- 2'a ANOVA: same group means, small or large spread within groups ---- */
