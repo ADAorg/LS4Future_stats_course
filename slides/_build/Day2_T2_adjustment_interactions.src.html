@@ -123,7 +123,9 @@
         <p style="margin:0 0 8px;color:var(--sc3);font-size:16px;letter-spacing:.12em">DATASET</p>
         <p style="margin:0 0 22px;font-size:22px;color:rgba(255,255,255,.85)">Same as this morning (<b>gbsg2</b> or <b>lung</b>), then <b>simulated</b>.</p>
         <p style="margin:0 0 8px;color:var(--sc3);font-size:16px;letter-spacing:.12em">SECTION B</p>
-        <p style="margin:0;font-size:21px;color:rgba(255,255,255,.85)">Switch <code>model</code> between "additive" and "interaction" and compare the plots.</p>
+        <p style="margin:0 0 22px;font-size:21px;color:rgba(255,255,255,.85)">Switch <code>model</code> between "additive" and "interaction" and compare the plots.</p>
+        <p style="margin:0 0 8px;color:var(--sc3);font-size:16px;letter-spacing:.12em">SECTION C</p>
+        <p style="margin:0;font-size:21px;color:rgba(255,255,255,.85)">A 2×2 experiment: which coefficient is the drug effect, and in which genotype?</p>
       </div>
       <div class="col">
         <p style="margin:0 0 8px;color:var(--sc3);font-size:16px;letter-spacing:.12em">WRITE DOWN A GUESS NOW</p>
@@ -133,7 +135,7 @@
       </div>
     </div>
   </div>
-  <div class="footer"><img src="__LOGO_NEG__" alt="GIMM" style="height:56px;margin-left:-14px"><span class="kicker">Your turn · about 30 minutes · in pairs</span></div>
+  <div class="footer"><img src="__LOGO_NEG__" alt="GIMM" style="height:56px;margin-left:-14px"><span class="kicker">Your turn · about 35 minutes · in pairs</span></div>
   <aside class="notes">The answer differs by dataset, which is the point of the debrief: GBSG2 shrinks, lung barely moves, simulated shrinks towards the truth.</aside>
 </section>
 
@@ -191,10 +193,30 @@
   <aside class="notes">Simulated first: the interaction model recovers slopes near the true 0.4 and 0.7, and the interaction (their difference) near 0.3. Then the real datasets: the lines fan a little, but the interaction CI includes zero. Concept check 2: a large interaction p-value does not show the slopes are equal; look at how wide the interval is. Interactions need much larger samples than main effects, which is why trials that "find" a subgroup effect in a small sample are usually wrong. Discussion: include an interaction before seeing the data only when there's a prior reason (biology, earlier studies).</aside>
 </section>
 
+<!-- ============ 10b TWO CATEGORIES ============ -->
+<section class="slide" id="two-factor">
+  <h1>Two categories: does one effect <em>depend</em> on the other?</h1>
+  <div class="controls">
+    <div class="seg" id="tfDs"><span class="lab">Dataset</span></div><span style="width:14px"></span>
+    <div class="seg" id="tfM"><span class="lab">Model</span></div>
+  </div>
+  <div class="row" style="gap:24px">
+    <div class="col" style="flex:1.45"><svg id="tfSvg" width="620" height="400"></svg><p class="small" id="tfMsg" style="margin:4px 0 0;font-size:17px"></p></div>
+    <div class="col" style="flex:1">
+      <table class="ttab" id="tfTab"></table>
+      <div class="stat" style="margin-top:6px"><span class="k" id="tfK0"></span><span class="v num" id="tfE0" style="font-size:24px"></span></div>
+      <div class="stat"><span class="k" id="tfK1"></span><span class="v num" id="tfE1" style="font-size:24px"></span></div>
+      <div class="stat"><span class="k" style="color:var(--sc1)">INTERACTION = DIFFERENCE OF DIFFERENCES</span><span class="v num" id="tfI" style="font-size:22px"></span></div>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · section C · two categories</span></div>
+  <aside class="notes">The same idea as the previous two slides, with two categorical variables, which is the typical bench experiment (genotype x treatment, treated x time point). Start with the simulated 2x2 in additive mode: the lines are forced to be parallel, and the rings (what the additive model predicts) miss the dots, because the drug works in knockouts but hardly at all in wild type. Flip to the interaction model: the lines now pass through the cell means. The interaction coefficient is a difference of differences: the effect of the drug in KO minus the effect of the drug in WT. Point at the table: with the interaction in the model, the "drug" coefficient is the drug effect in wild type only (the reference genotype), not an average; add the interaction to get the effect in KO. Then the real data: the interactions are small and their intervals include 0, like the slopes slide: no evidence that the effects differ, but the intervals are wide. In the lung data ECOG has a big effect in both sexes (a main effect) and no interaction. Message: report the effect in each group when there is an interaction, and remember that interactions need much more data than main effects.</aside>
+</section>
+
 <!-- ============ 11 STATEMENTS ============ -->
 <section class="slide" id="statements">
   <h1>Which statements are <em>correct</em>?</h1>
-  <p class="lead" style="font-size:21px">GBSG2: tumour size ~ grade + positive nodes. Click a statement to reveal.</p>
+  <p class="lead" style="font-size:19px">Statements 1–4: GBSG2, tumour size ~ grade + nodes. Statement 5: a genotype × drug experiment.</p>
   <div class="qcards" id="qcards"></div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Concept check</span></div>
   <aside class="notes">Statement 1 is the one-sentence version of "holding the others constant" (discussion question 3). Statement 3 is the mediator slide. Statement 4 is the interaction concept check.</aside>
@@ -238,7 +260,7 @@
       <li style="font-size:27px">"Adjusted for age" = groups compared <em>at the same age</em>.</li>
       <li style="font-size:27px">Adjusting changes an estimate only if the variable is linked to <em>both</em> group and outcome.</li>
       <li style="font-size:27px">Adjust for confounders, not mediators: that's <em>biology</em>, not statistics.</li>
-      <li style="font-size:27px">An interaction is a <em>difference in slopes</em>, and needs a lot of data to pin down.</li>
+      <li style="font-size:27px">An interaction is a <em>difference in slopes</em> (for two categories, a <em>difference of differences</em>), and needs a lot of data to pin down.</li>
     </ol>
     <p style="font-size:22px;color:rgba(255,255,255,.75);margin:0">Next · <span style="color:var(--sc3)">Model diagnostics</span>: the model makes assumptions. How do you check them?</p>
     __NEXT__
@@ -491,12 +513,77 @@ hooks['interaction']={init(){
   segButtons('inM',[[false,'additive'],[true,'interaction']],inter,v=>{inter=v;draw()});draw();
 }};
 
+/* ---- 10b two categories: a 2 x 2 table of means, additive vs interaction ---- */
+const TF={
+  sim:{A:['WT','KO'],B:['vehicle','drug'],an:'genotype',bn:'drug',yl:'Biomarker level (a.u.)',
+    truth:'Truth built into this world: drug effect −4 in WT and −50 in KO, so the interaction is −46.',
+    rows:(()=>{const r=mulberry32(7),cells={'0|0':100,'1|0':120,'0|1':96,'1|1':70},o=[];for(const k in cells){const [a,b]=k.split('|').map(Number);for(let i=0;i<10;i++)o.push({a,b,y:cells[k]+15*randn(r)})}return o})()},
+  gbsg2:{A:['pre','post'],B:['no therapy','therapy'],an:'menopausal status',bn:'hormone therapy',yl:'Tumour size (mm)',
+    rows:DATA.tsize.map((y,i)=>({a:DATA.menostat[i],b:DATA.horTh[i],y}))},
+  lung:{A:['female','male'],B:['ECOG 0','ECOG 1+'],an:'sex',bn:'ECOG status',yl:'Patient-rated Karnofsky score',
+    rows:LUNG.age.map((_,i)=>({a:LUNG.sex[i]===1?1:0,b:LUNG.ecog[i]>=1?1:0,y:LUNG.pat_karno[i],ok:LUNG.pat_karno[i]!=null&&LUNG.ecog[i]!=null})).filter(d=>d.ok)}
+};
+hooks['two-factor']={init(){
+  let k='sim',model='add';const sg=v=>(v>=0?'+':'−')+fmt1(Math.abs(v));
+  const W=620,H=400,m={l:64,r:150,t:24,b:56},svg=d3.select('#tfSvg');
+  const x=d3.scalePoint().domain([0,1]).range([m.l+60,W-m.r-30]),y=d3.scaleLinear().range([H-m.b,m.t]);
+  const gy=svg.append('g').attr('transform',`translate(${m.l},0)`),gx=svg.append('g').attr('transform',`translate(0,${H-m.b})`);
+  const yl=svg.append('text').attr('class','axlab').attr('transform',`translate(14,${(H-m.b+m.t)/2}) rotate(-90)`).attr('text-anchor','middle');
+  const xt=svg.append('text').attr('class','axlab').attr('x',(W-m.r+m.l)/2-40).attr('y',H-8).attr('text-anchor','middle');
+  const lay=svg.append('g');
+  const COLS=[C.ink2,C.pc2];
+  function draw(){
+    const D=TF[k],rows=D.rows;lay.selectAll('*').remove();
+    const cell=(a,b)=>{const v=rows.filter(r=>r.a===a&&r.b===b).map(r=>r.y),mu=mean(v),se=Math.sqrt(varS(v)/v.length),t=tQuantile(.975,v.length-1);return{n:v.length,mu,lo:mu-t*se,hi:mu+t*se}};
+    const cs=[[cell(0,0),cell(0,1)],[cell(1,0),cell(1,1)]];
+    const add=ols(rows.map(r=>[1,r.a,r.b]),rows.map(r=>r.y)),full=ols(rows.map(r=>[1,r.a,r.b,r.a*r.b]),rows.map(r=>r.y));
+    const pad=(d3.max(cs.flat(),d=>d.hi)-d3.min(cs.flat(),d=>d.lo))*.25;
+    y.domain([d3.min(cs.flat(),d=>d.lo)-pad,d3.max(cs.flat(),d=>d.hi)+pad]);
+    axisL(gy.call(g=>g.selectAll('*').remove()),y,6,W-m.l-m.r);
+    gx.call(g=>g.call(d3.axisBottom(x).tickFormat(a=>D.A[a]).tickSize(0).tickPadding(10)).attr('class','axis'));
+    yl.text(D.yl);xt.text(D.an);
+    const px=(a,b)=>x(a)+(b?9:-9);
+    [0,1].forEach(b=>{
+      if(model==='int')lay.append('path').attr('d',d3.line()([[px(0,b),y(cs[0][b].mu)],[px(1,b),y(cs[1][b].mu)]])).attr('fill','none').attr('stroke',COLS[b]).attr('stroke-width',3);
+      else{const pr=a=>add.coef[0].est+add.coef[1].est*a+add.coef[2].est*b;
+        lay.append('path').attr('d',d3.line()([[px(0,b),y(pr(0))],[px(1,b),y(pr(1))]])).attr('fill','none').attr('stroke',COLS[b]).attr('stroke-width',3).attr('stroke-dasharray','7 5');
+        [0,1].forEach(a=>lay.append('circle').attr('cx',px(a,b)).attr('cy',y(pr(a))).attr('r',9).attr('fill','none').attr('stroke',C.sc1).attr('stroke-width',2.5))}
+      [0,1].forEach(a=>{const c=cs[a][b];
+        lay.append('line').attr('x1',px(a,b)).attr('x2',px(a,b)).attr('y1',y(c.lo)).attr('y2',y(c.hi)).attr('stroke',C.pc1).attr('stroke-width',1.5);
+        lay.append('circle').attr('cx',px(a,b)).attr('cy',y(c.mu)).attr('r',6).attr('fill',COLS[b]).attr('stroke','#fff').attr('stroke-width',2)});
+      lay.append('text').attr('class','lbl'+(b?' purple':'')).attr('x',px(1,b)+16).attr('y',y(cs[1][b].mu)+5).style('font-size','15px').text(D.B[b]);
+    });
+    if(model==='add')lay.append('text').attr('class','lbl pink').attr('x',m.l+8).attr('y',m.t+6).style('font-size','13px').text('○ = what the additive model predicts');
+    // table
+    const cf=model==='add'?add.coef:full.coef,A=D.A,B=D.B;
+    const rowsT=model==='add'
+      ?[['Intercept',fmt1(cf[0].est),`fitted value, ${A[0]} / ${B[0]}`],[`${A[1]} vs ${A[0]}`,sg(cf[1].est),`the same at both levels of ${D.bn}`],[`${B[1]} vs ${B[0]}`,sg(cf[2].est),`the same in both levels of ${D.an}`]]
+      :[['Intercept',fmt1(cf[0].est),`mean of ${A[0]} / ${B[0]}`],[`${A[1]} vs ${A[0]}`,sg(cf[1].est),`effect of ${D.an} when ${D.bn} = ${B[0]}`],[`${B[1]} vs ${B[0]}`,sg(cf[2].est),`effect of ${D.bn} in ${A[0]} only`],['interaction',sg(cf[3].est),`effect of ${D.bn} in ${A[1]} minus its effect in ${A[0]}`]];
+    document.getElementById('tfTab').innerHTML='<tr><th>Term</th><th>Estimate</th><th>Reads as</th></tr>'+rowsT.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td style="font-size:15px">${r[2]}</td></tr>`).join('');
+    const e0=cs[0][1].mu-cs[0][0].mu,e1=cs[1][1].mu-cs[1][0].mu,ci=full.coef[3];
+    document.getElementById('tfK0').textContent=`OBSERVED EFFECT OF ${B[1].toUpperCase()} VS ${B[0].toUpperCase()}, IN ${A[0].toUpperCase()}`;
+    document.getElementById('tfK1').textContent=`... IN ${A[1].toUpperCase()}`;
+    document.getElementById('tfE0').innerHTML=`${sg(e0)} <small>${D.yl.match(/\(([^)]+)\)/)?.[1]||'points'}</small>`;
+    document.getElementById('tfE1').innerHTML=`${sg(e1)} <small>${D.yl.match(/\(([^)]+)\)/)?.[1]||'points'}</small>`;
+    document.getElementById('tfI').innerHTML=`${sg(ci.est)} <small>95% CI ${sg(ci.lo)} to ${sg(ci.hi)} · p = ${fmtP(ci.p)}</small>`;
+    const clear=ci.lo>0||ci.hi<0;
+    document.getElementById('tfMsg').innerHTML=(model==='add'
+      ?`The additive model forces one ${D.bn} effect (${sg(add.coef[2].est)}) onto both groups. The data say ${sg(e0)} in ${A[0]} and ${sg(e1)} in ${A[1]}. ${clear?'That mismatch is larger than chance: the lines are not parallel.':'Here the mismatch is within noise: the lines could be parallel.'}`
+      :clear?`The ${D.bn} effect clearly <b>depends on ${D.an}</b>: ${sg(e0)} in ${A[0]} versus ${sg(e1)} in ${A[1]}. Report both effects, not one average.`
+      :`The effects differ (${sg(e0)} vs ${sg(e1)}), but the interval for the interaction includes 0 and is wide: no clear evidence that they differ. Interactions need much more data than main effects.`)+(D.truth?` <span style="color:var(--muted)">${D.truth}</span>`:'');
+  }
+  segButtons('tfDs',[['sim','simulated 2×2'],['gbsg2','GBSG2'],['lung','lung']],k,v=>{k=v;draw()});
+  segButtons('tfM',[['add','additive'],['int','with interaction']],model,v=>{model=v;draw()});
+  draw();
+}};
+
 /* ---- 11 statements ---- */
 hooks['statements']={init(){const {adj}=crudeAdj(DS.gbsg2);const b3=adj.coef[2].est;qcards('qcards',[
   [true,`The grade III coefficient (${fmt1(b3)} mm) compares grade III with grade I patients who have the same number of positive nodes.`,'Correct. That is what "adjusted for nodes" or "holding nodes constant" means.'],
   [true,'Adjusting for nodes changed the grade coefficients because nodes differ between grades and are related to tumour size.','Correct: both links are needed. If either were missing, the estimate would barely move.'],
   [false,'To be safe, you should adjust for every variable you have measured.','Adjusting for a mediator (on the path from cause to outcome) removes part of the effect you want to estimate. Choose adjustments from biology, not from the spreadsheet.'],
-  [false,'The interaction between nodes and menopausal status has p = 0.2, so the node slope is the same before and after menopause.','A large p means the data can\'t distinguish the slopes. Look at the CI: interactions are estimated imprecisely.']])}};
+  [false,'The interaction between nodes and menopausal status has p = 0.2, so the node slope is the same before and after menopause.','A large p means the data can\'t distinguish the slopes. Look at the CI: interactions are estimated imprecisely.'],
+  [true,'In a genotype × drug model that includes the interaction, the drug coefficient is the drug effect in the reference genotype only.','Correct. Add the interaction coefficient to get the drug effect in the other genotype. Without the interaction term, the drug coefficient is a single effect assumed for everyone.']])}};
 
 /* ---- 12 AI ---- */
 
