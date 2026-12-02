@@ -524,7 +524,7 @@ hooks['curse-lessons']={init(){
 
 /* ---- 9c power for a prescribed fold change (precomputed from PyDESeq2 lfcSE: airway_power.json) ---- */
 hooks['gene-power']={init(){
-  const P=__JSON:airway_power__,cols=[C.sc3,C.sc1,C.pc2,C.ink2,C.pc1];let k='full';
+  const P=__JSON:airway_power__,cols=[C.sc3,C.sc1,C.pc2,d3.interpolateRgb(C.pc2,C.pc1)(.4),C.ink2,C.pc1];let k='full';
   const W=640,H=370,m={l:56,r:16,t:46,b:46},svg=d3.select('#gpSvg'),sl=document.getElementById('gpX');
   const x=d3.scaleLinear().domain([0,5]).range([m.l,W-m.r]),y=d3.scaleLinear().domain([0,1]).range([H-m.b,m.t]);
   const fold=v=>{const f=2**v;return f<10?`${d3.format('.1f')(f)}×`:f<100?`${Math.round(f)}×`:'> 100×'};

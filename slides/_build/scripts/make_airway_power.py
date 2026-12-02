@@ -9,7 +9,7 @@ import numpy as np, pandas as pd
 from scipy.stats import norm
 
 HALVES, FULL, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-bins = [0, 10, 30, 100, 1000, np.inf]; labels = ["< 10", "10–30", "30–100", "100–1,000", "> 1,000"]
+bins = [0, 10, 30, 100, 300, 1000, np.inf]; labels = ["< 10", "10–30", "30–100", "100–300", "300–1,000", "> 1,000"]
 grid = np.round(np.arange(0, 5.0001, 0.05), 2)
 
 

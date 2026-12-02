@@ -28,7 +28,7 @@ def main():
     full = pd.read_pickle(FULL); halves = pd.read_pickle(HALVES)
     analyses = {"full (4 cell lines)": full}
     analyses.update({f"half {k}": v for k, v in halves.items()})
-    bins = [0, 10, 30, 100, 1000, np.inf]; blab = ["<10", "10-30", "30-100", "100-1k", ">1k"]
+    bins = [0, 10, 30, 100, 300, 1000, np.inf]; blab = ["<10", "10-30", "30-100", "100-300", "300-1k", ">1k"]
     rows = []
     for name, r in analyses.items():
         r = r[r.lfcSE.notna() & r.pvalue.notna()]
