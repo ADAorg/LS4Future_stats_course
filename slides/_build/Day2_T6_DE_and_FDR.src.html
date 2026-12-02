@@ -238,6 +238,30 @@
   <aside class="notes">We split the airway experiment in two: DESeq2 on 2 cell lines ("discovery") and, separately, on the other 2 ("replication"). Each dot is a gene: its log2 fold change in discovery (x) and in replication (y). The diagonal is "replicates perfectly"; the shaded quadrants are genes whose direction flipped (up in discovery, down in replication, or the reverse). Walk through the gene buttons left to right. All genes: a cloud around the diagonal, no bias. Significant in discovery: their discovery fold changes are on average larger than the same genes' replication fold changes. Top 50 by fold change: much larger gap. Low-expression hits: the most inflated, because their estimates are the noisiest. Selection on a noisy estimate picks lucky overestimates: Day 1's winner's curse, gene by gene. Practical consequences: expect smaller effects and some failures in qPCR follow-up; DESeq2's lfcShrink exists for exactly this reason. The replication rate here understates true replication because 2 cell lines have little power.</aside>
 </section>
 
+<!-- ============ 9b WHAT THE SPLIT TELLS US ============ -->
+<section class="slide" id="curse-lessons">
+  <h1>Real genes, right direction, <em>inflated</em> size.</h1>
+  <div class="row" style="gap:28px">
+    <div class="col" style="flex:0 0 560px">
+      <p class="kicker" style="margin:0 0 4px">Range over the 3 splits</p>
+      <table class="ttab" id="clTab"></table>
+      <p class="tiny" style="margin-top:6px">Inflation: average |fold change| in discovery vs the same genes in replication. Flips: sign differs in replication.</p>
+    </div>
+    <div class="col">
+      <ol class="small" style="margin:0;padding-left:22px;line-height:1.38">
+        <li style="margin-bottom:7px"><b>No selection, no bias.</b> Over all genes both halves are equally noisy; the flips are genes near zero.</li>
+        <li style="margin-bottom:7px"><b>Selecting creates the inflation.</b> Picking genes <em>because</em> their estimate was large also picks lucky noise.</li>
+        <li style="margin-bottom:7px"><b>The harder you select, the worse it gets.</b> Top of the list and low-count genes are the most inflated.</li>
+        <li style="margin-bottom:7px"><b>Direction holds, size doesn't.</b> Hits rarely flip, and nearly all stay significant with all 4 cell lines.</li>
+        <li><b>"Didn't replicate" ≠ "false".</b> With 2 cell lines per half, many real genes miss padj &lt; 0.05.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:16px;font-size:19px"><b>In practice:</b> expect smaller fold changes in qPCR follow-up, report shrunken fold changes (<code>lfcShrink</code>), be wary of low-count hits, and replicate in independent samples before trusting an effect size.</div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The winner's curse · what the split tells us</span></div>
+  <aside class="notes">The numbers are computed in the page from the same split analyses as the previous slide, as the range over the three discovery/replication splits. Walk down the table. All genes: no systematic inflation; the sign flips are genes whose true change is about zero, so the sign is a coin toss. Significant in discovery: the same genes are clearly smaller in the other half, but only a few percent flip direction, and nearly all are also significant in the full 4-cell-line analysis (not an independent check, since it includes the discovery lines, but it says these are mostly real genes). So the problem is the size, not the existence. Top 50 and low-expression hits: the inflation grows, because these need the most luck to get there; the low-expression row is only a dozen or so genes, so treat its numbers as rough. Many hits miss padj &lt; 0.05 in replication: with 2 cell lines that is mostly low power, which is why we look at fold changes and direction. The split also matters: which two cell lines you happen to have changes the number of hits a lot. Caveat: both halves come from the same lab and batch, so this is an optimistic replication. Practical message on the callout; lfcShrink is in R DESeq2, and PyDESeq2 has an equivalent (lfc_shrink).</aside>
+</section>
+
 <!-- ============ 10 STATEMENTS ============ -->
 <section class="slide" id="statements">
   <h1>Which statements are <em>correct</em>?</h1>
@@ -461,6 +485,23 @@ hooks['curse']={init(){
       low:`Low-expression hits (mean below 30 counts) have the noisiest estimates, so they are the most inflated: ${d3.format('.0%')(dm/rm-1)}.`}[sel]+` <span style="color:var(--sc1)">${d3.format('.0%')(flip)} of ${sel==='all'?'all genes':'these genes'} change sign in replication (shaded quadrants).</span>`}
   segButtons('wcSplit',splits.map((s,i)=>[i,s.join(' + ')]),si,v=>{si=v;draw()});
   segButtons('wcSel',[['all','all genes'],['sig','significant in discovery'],['top','top 50 by fold change'],['low','low-expression hits']],sel,v=>{sel=v;draw()});draw();
+}};
+
+/* ---- 9b what the split tells us: the previous slide's numbers, as ranges over the 3 splits ---- */
+hooks['curse-lessons']={init(){
+  const LINES=['N052611','N061011','N080611','N61311'],splits=[['N052611','N061011'],['N052611','N080611'],['N052611','N61311']];
+  const bm=DE.bm.map(v=>10**(v/10)-1),sels=['all','sig','top','low'],acc={};sels.forEach(s=>acc[s]={n:[],inf:[],flip:[],rep:[]});
+  splits.forEach(disc=>{const rep=LINES.filter(l=>!disc.includes(l)),D=DE.subs[disc.join('+')],Rr=DE.subs[rep.join('+')];
+    const ok=d3.range(NG).filter(i=>D.lfc[i]!=null&&Rr.lfc[i]!=null),dsig=ok.filter(i=>D.sig[i]==='1');
+    const S={all:ok,sig:dsig,top:[...dsig].sort((a,b)=>Math.abs(D.lfc[b])-Math.abs(D.lfc[a])).slice(0,50),low:dsig.filter(i=>bm[i]<30)};
+    sels.forEach(k=>{const s=S[k],dm=d3.mean(s,i=>Math.abs(D.lfc[i])),rm=k==='all'?d3.mean(s,i=>Math.abs(Rr.lfc[i])):d3.mean(s,i=>Math.sign(D.lfc[i])*Rr.lfc[i]);
+      acc[k].n.push(s.length);acc[k].inf.push(dm/rm-1);acc[k].flip.push(s.filter(i=>Math.sign(D.lfc[i])*Math.sign(Rr.lfc[i])<0).length/s.length);acc[k].rep.push(s.filter(i=>Rr.sig[i]==='1').length/s.length)})});
+  // ranges: "1,041–1,773", "2–3%", "+13 to +31%" (unit written once)
+  const rng=(a,f,u='',sep='–')=>{const lo=f(d3.min(a)),hi=f(d3.max(a));return lo===hi?lo+u:`${lo}${sep}${hi}${u}`};
+  const p0=v=>String(Math.round(100*v)),sp0=v=>(v>=.005?'+':v<=-.005?'−':'')+Math.round(100*Math.abs(v)),n=d3.format(',');
+  const lab={all:'All genes (no selection)',sig:'Significant in discovery',top:'Top 50 by fold change',low:'Low-expression hits'};
+  document.getElementById('clTab').innerHTML='<tr><th>genes</th><th>n</th><th>inflation</th><th>flips</th><th>significant again</th></tr>'+
+    sels.map(k=>`<tr><td>${lab[k]}</td><td style="white-space:nowrap">${rng(acc[k].n,n)}</td><td class="${k==='all'?'':'hi'}" style="white-space:nowrap">${rng(acc[k].inf,sp0,'%',' to ')}</td><td style="white-space:nowrap">${rng(acc[k].flip,p0,'%')}</td><td style="white-space:nowrap">${k==='all'?'–':rng(acc[k].rep,p0,'%')}</td></tr>`).join('');
 }};
 
 /* ---- 10 statements ---- */
