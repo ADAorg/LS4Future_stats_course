@@ -181,7 +181,6 @@
 <section class="slide" id="real">
   <h1>A real model: does a <em>log</em> help?</h1>
   <div class="controls">
-    <div class="seg" id="rlDs"><span class="lab">Dataset</span></div><span style="width:12px"></span>
     <div class="seg" id="rlT"><span class="lab">Outcome</span></div>
   </div>
   <div class="row" style="gap:16px">
@@ -193,7 +192,7 @@
     </div>
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · section B</span></div>
-  <aside class="notes">GBSG2 tumour size: on the raw scale the Q-Q plot bends (right skew) and scale-location rises (bigger fitted sizes, bigger spread). On the log scale both improve visibly. Lung Karnofsky score is the opposite case: bounded at 100 and piled up near the top, so a log doesn't help; that's a hint that a different model would suit it better. Discussion question 3: a bent Q-Q plot with n = 686 is usually far less serious than a curve in the residuals.</aside>
+  <aside class="notes">GBSG2 tumour size: on the raw scale the Q-Q plot bends (right skew) and scale-location rises (bigger fitted sizes, bigger spread). On the log scale both improve visibly. Discussion question 3: a bent Q-Q plot with n = 686 is usually far less serious than a curve in the residuals.</aside>
 </section>
 
 <!-- ============ 8 LOG ============ -->
@@ -294,7 +293,6 @@
 <script>/*DECKJS*/</script>
 <script>/*GBSG2*/</script>
 <script>
-const LUNG = __JSON:lung__;
 const hooks = {};
 /* ---------- gallery data (the notebook's recipe) ---------- */
 function gallery(problem,seed=1){const r=mulberry32(seed);let x=[],y=[];
@@ -468,15 +466,14 @@ hooks['gallery']={init(){
 
 /* ---- 7 real ---- */
 const REAL={
-  gbsg2:{y:DATA.tsize,X:DATA.tsize.map((_,i)=>[1,DATA.pnodes[i],DATA.tgrade[i]===2?1:0,DATA.tgrade[i]===3?1:0]),names:['Intercept','positive nodes','grade II vs I','grade III vs I'],form:'tumour size ~ positive nodes + grade'},
-  lung:(()=>{const idx=LUNG.age.map((_,i)=>i).filter(i=>LUNG.pat_karno[i]!=null);return{y:idx.map(i=>LUNG.pat_karno[i]),X:idx.map(i=>[1,LUNG.age[i],LUNG.ecog[i]===1?1:0,LUNG.ecog[i]>=2?1:0]),names:['Intercept','age','ECOG 1 vs 0','ECOG 2+ vs 0'],form:'Karnofsky score ~ age + ECOG'}})()};
+  gbsg2:{y:DATA.tsize,X:DATA.tsize.map((_,i)=>[1,DATA.pnodes[i],DATA.tgrade[i]===2?1:0,DATA.tgrade[i]===3?1:0]),names:['Intercept','positive nodes','grade II vs I','grade III vs I'],form:'tumour size ~ positive nodes + grade'}};
 hooks['real']={init(){
   let k='gbsg2',t='none';const svg=d3.select('#rlSvg');
   function draw(){const R=REAL[k],tf={none:v=>v,log:Math.log,sqrt:Math.sqrt}[t],y=R.y.map(tf);const f=olsDiag(R.X,y);diagPanels(svg,f,720,440,-1);
     const lhs={none:'',log:'log ',sqrt:'√ '}[t];document.getElementById('rlForm').innerHTML=`<em>${lhs}${R.form}</em>`;
     document.getElementById('rlTab').innerHTML='<tr><th>term</th><th>estimate</th><th>95% CI</th></tr>'+f.coef.map((c,i)=>`<tr><td>${R.names[i]}</td><td>${d3.format('.3f')(c.est)}</td><td>[${d3.format('.3f')(c.lo)}, ${d3.format('.3f')(c.hi)}]</td></tr>`).join('');
     const sk=skew(f.resid);document.getElementById('rlMsg').innerHTML=`Residual skewness: <b>${fmt2(sk)}</b> (0 = symmetric).`+(t==='log'?' Coefficients are now on the log scale: read them as ratios (next slide).':'');}
-  segButtons('rlDs',[['gbsg2','GBSG2'],['lung','Lung']],k,v=>{k=v;draw()});segButtons('rlT',[['none','as is'],['log','log'],['sqrt','square root']],t,v=>{t=v;draw()});draw();
+  segButtons('rlT',[['none','as is'],['log','log'],['sqrt','square root']],t,v=>{t=v;draw()});draw();
 }};
 
 /* ---- 8 log ---- */
