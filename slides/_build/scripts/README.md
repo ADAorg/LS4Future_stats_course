@@ -1,0 +1,22 @@
+# Data scripts
+
+Scripts that produce data files in `slides/_build/` (not run by `build.py`). Run them with the `main` conda env
+(PyDESeq2 0.5.4) by full path, with the env's DLL folders on `PATH` (see the global CLAUDE.md), from any working folder.
+Intermediate files (`*.pkl`, downloaded CSVs) go in a scratch folder, not the repo.
+
+## Airway power (`airway_power.json`, Day 2 T6 "gene-power" slide)
+
+Input: the airway counts the HO6 notebook loads, saved in one folder (`<data_dir>`):
+
+- https://raw.githubusercontent.com/bioboot/bggn213_W19/master/class-material/airway_scaledcounts.csv
+- https://raw.githubusercontent.com/bioboot/bggn213_W19/master/class-material/airway_metadata.csv
+
+| Step | Script | Output |
+|---|---|---|
+| 1 | `airway_halves.py <data_dir> ../airway_de.json halves.pkl` | PyDESeq2 results for the 6 pairs of cell lines (about 5 min) |
+| 2 | `airway_power_summary.py <data_dir> halves.pkl full.pkl` | runs all 8 samples once (`full.pkl`), prints power by expression band |
+| 3 | `make_airway_power.py halves.pkl full.pkl ../airway_power.json` | the deck's data file |
+| – | `airway_replication_check.py halves.pkl ../airway_de.json` | optional: reruns vs `airway_de.json`, predicted vs observed replication of discovery hits |
+
+The reruns reproduce the stored halves in `airway_de.json` (PyDESeq2 0.6): fold-change correlation ≥ 0.999 and over 99.9% of
+genes with the same padj < 0.05 call. The script that produced `airway_de.json` itself is not in the repo.

@@ -262,6 +262,24 @@
   <aside class="notes">The numbers are computed in the page from the same split analyses as the previous slide, as the range over the three discovery/replication splits. Walk down the table. All genes: no systematic inflation; the sign flips are genes whose true change is about zero, so the sign is a coin toss. Significant in discovery: the same genes are clearly smaller in the other half, but only a few percent flip direction, and nearly all are also significant in the full 4-cell-line analysis (not an independent check, since it includes the discovery lines, but it says these are mostly real genes). So the problem is the size, not the existence. Top 50 and low-expression hits: the inflation grows, because these need the most luck to get there; the low-expression row is only a dozen or so genes, so treat its numbers as rough. Many hits miss padj &lt; 0.05 in replication: with 2 cell lines that is mostly low power, which is why we look at fold changes and direction. The split also matters: which two cell lines you happen to have changes the number of hits a lot. Caveat: both halves come from the same lab and batch, so this is an optimistic replication. Practical message on the callout; lfcShrink is in R DESeq2, and PyDESeq2 has an equivalent (lfc_shrink).</aside>
 </section>
 
+<!-- ============ 9c POWER FOR A PRESCRIBED FOLD CHANGE ============ -->
+<section class="slide" id="gene-power">
+  <h1>How big a change could this experiment <em>see</em>?</h1>
+  <div class="controls"><div class="seg" id="gpD"><span class="lab">Design</span></div></div>
+  <div class="row" style="gap:24px">
+    <div class="col" style="flex:0 0 640px"><svg id="gpSvg" width="640" height="370"></svg>
+      <div class="controls" style="margin-top:2px"><span class="seg"><span class="lab">True fold change</span></span><input type="range" id="gpX" min="0" max="5" step="0.05" value="1" style="width:300px;accent-color:#9933ff"><span class="num" id="gpXv" style="font-size:18px"></span></div>
+    </div>
+    <div class="col">
+      <table class="ttab" id="gpTab"></table>
+      <p class="small" id="gpMsg" style="margin-top:8px"></p>
+    </div>
+  </div>
+  <p class="tiny" style="margin:4px 0 0">Per gene: power = Φ(log2FC / lfcSE − z), with z from the BH cut-off the analysis actually used. Curves average the genes in each expression band.</p>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Power, gene by gene · from lfcSE</span></div>
+  <aside class="notes">Power for a prescribed effect, not for the observed one. DESeq2 gives every gene a standard error for its log2 fold change (lfcSE), which depends on the gene's counts, its dispersion and the design, not on the effect we happened to observe. For a fold change we care about, say 2× (log2FC = 1), the chance that the Wald test calls the gene at the FDR cut-off is Φ(1 / SE − z) (plus a negligible term for the wrong direction), where z is the cut-off BH actually reached: p ≤ about 0.01 (z ≈ 2.6) with all 4 cell lines, about 0.005 (z ≈ 2.85) in a 2-cell-line half. Each curve is the average over the genes in one expression band (mean normalised count). Points to make: (1) power is a property of each gene, not of the experiment: with all 4 cell lines a doubling is almost certain to be found for well-expressed genes and almost never for genes under 10 counts, which are about a fifth of the genome here. (2) Switch to the half design: the SE grows by about 1.6× (more than √2, because the BH cut-off and the dispersion estimates also get worse) and the whole family of curves shifts right. At 2× a typical well-expressed gene drops to about 50–80% power. That is why many real discovery hits failed to reach padj &lt; 0.05 in replication on the previous slides. (3) Do not plug the observed fold change into this formula: that "observed power" is just the p-value in disguise and, for selected genes, inflated by the winner's curse. Caveats: lfcSE is itself an estimate (noisy for low counts); the BH cut-off depends on how many genes truly change, so for planning you have to guess it; and real effects vary between donors, which lowers power further. For planning: scale a pilot's SEs by √(n_pilot / n_new) and read off which genes reach 80% power at the change you care about. Computed with PyDESeq2 (lfcSE) on the same airway counts; values in the 2-cell-line design are averages over the 6 possible halves.</aside>
+</section>
+
 <!-- ============ 10 STATEMENTS ============ -->
 <section class="slide" id="statements">
   <h1>Which statements are <em>correct</em>?</h1>
@@ -502,6 +520,37 @@ hooks['curse-lessons']={init(){
   const lab={all:'All genes (no selection)',sig:'Significant in discovery',top:'Top 50 by fold change',low:'Low-expression hits'};
   document.getElementById('clTab').innerHTML='<tr><th>genes</th><th>n</th><th>inflation</th><th>flips</th><th>significant again</th></tr>'+
     sels.map(k=>`<tr><td>${lab[k]}</td><td style="white-space:nowrap">${rng(acc[k].n,n)}</td><td class="${k==='all'?'':'hi'}" style="white-space:nowrap">${rng(acc[k].inf,sp0,'%',' to ')}</td><td style="white-space:nowrap">${rng(acc[k].flip,p0,'%')}</td><td style="white-space:nowrap">${k==='all'?'–':rng(acc[k].rep,p0,'%')}</td></tr>`).join('');
+}};
+
+/* ---- 9c power for a prescribed fold change (precomputed from PyDESeq2 lfcSE: airway_power.json) ---- */
+hooks['gene-power']={init(){
+  const P=__JSON:airway_power__,cols=[C.sc3,C.sc1,C.pc2,C.ink2,C.pc1];let k='full';
+  const W=640,H=370,m={l:56,r:16,t:46,b:46},svg=d3.select('#gpSvg'),sl=document.getElementById('gpX');
+  const x=d3.scaleLinear().domain([0,5]).range([m.l,W-m.r]),y=d3.scaleLinear().domain([0,1]).range([H-m.b,m.t]);
+  const fold=v=>{const f=2**v;return f<10?`${d3.format('.1f')(f)}×`:f<100?`${Math.round(f)}×`:'> 100×'};
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(g=>axisL(g,y,5,W-m.l-m.r)).selectAll('.tick text').text(d=>d3.format('.0%')(d));
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,5,v=>`${2**v}×`));
+  svg.append('text').attr('class','axlab').attr('x',(W+m.l)/2).attr('y',H-6).attr('text-anchor','middle').text('true fold change (log scale)');
+  svg.append('text').attr('class','axlab').attr('transform',`translate(14,${(H-m.b+m.t)/2}) rotate(-90)`).attr('text-anchor','middle').text('power (padj < 0.05)');
+  svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(.8)).attr('y2',y(.8)).attr('stroke',C.pc1).attr('stroke-dasharray','5 4');
+  svg.append('text').attr('class','lbl').attr('x',W-m.r).attr('y',y(.8)-6).attr('text-anchor','end').style('font-size','13px').text('80%');
+  // key above the plot: one entry per expression band
+  svg.append('text').attr('class','lbl').attr('x',m.l).attr('y',12).style('font-size','13px').style('fill',C.muted).text('mean count of the gene:');
+  let kx=m.l;P.labels.forEach((l,i)=>{svg.append('line').attr('x1',kx).attr('x2',kx+20).attr('y1',30).attr('y2',30).attr('stroke',cols[i]).attr('stroke-width',3.5);
+    const t=svg.append('text').attr('class','lbl').attr('x',kx+26).attr('y',35).style('font-size','13.5px').text(l);kx+=26+t.node().getComputedTextLength()+18});
+  const lines=svg.append('g'),mark=svg.append('line').attr('stroke',C.pc1).attr('stroke-dasharray','3 4'),dots=svg.append('g');
+  const line=d3.line().x((v,j)=>x(P.grid[j])).y(v=>y(v));
+  function draw(){const D=P[k],v=+sl.value,j=Math.round(v/.05);
+    lines.selectAll('path').data(D.bins).join('path').attr('fill','none').attr('stroke-width',3).attr('stroke',(b,i)=>cols[i]).transition().duration(500).attr('d',b=>line(b.curve));
+    mark.attr('x1',x(v)).attr('x2',x(v)).attr('y1',m.t).attr('y2',H-m.b);
+    dots.selectAll('circle').data(D.bins).join('circle').attr('r',6).attr('fill',(b,i)=>cols[i]).attr('stroke','#fff').attr('stroke-width',2).transition().duration(500).attr('cx',x(v)).attr('cy',b=>y(b.curve[j]));
+    document.getElementById('gpXv').textContent=`${fold(v)} (log2FC = ${d3.format('.2f')(v)})`;
+    document.getElementById('gpTab').innerHTML=`<tr><th>mean count</th><th>genes</th><th>median SE</th><th>power at ${fold(v)}</th><th>80% power at</th></tr>`+
+      D.bins.map((b,i)=>`<tr><td><span style="color:${cols[i]}">■</span> ${P.labels[i]}</td><td>${d3.format(',')(b.n)}</td><td>${d3.format('.2f')(b.se)}</td><td class="${b.curve[j]<.8?'hi':''}">${d3.format('.0%')(b.curve[j])}</td><td>${fold(b.mde)}</td></tr>`).join('');
+    document.getElementById('gpMsg').innerHTML=(k==='full'?`All 4 cell lines: BH called genes up to p ≈ ${D.cut} (z = ${d3.format('.2f')(D.z)}).`:`One half (2 cell lines, average of the 6 halves): BH cut-off p ≈ ${D.cut} (z = ${d3.format('.2f')(D.z)}). Every SE is about 1.6× larger.`)+
+      ' Genes with few reads need enormous changes to be seen.'}
+  segButtons('gpD',[['full','4 cell lines (all 8 samples)'],['half','2 cell lines (one half)']],k,v=>{k=v;draw()});
+  sl.oninput=draw;draw();
 }};
 
 /* ---- 10 statements ---- */
