@@ -38,7 +38,7 @@ Full rules are in `slides/_build/README.md` ("CSS: keep it out of the slide sour
 Playwright for Python does not work here (its driver is missing), but `playwright-core` is installed with the conda env and
 Edge is at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`:
 `require('C:/Apps/miniforge3/envs/main/Library/share/playwright/node_modules/playwright-core')`, launched with `executablePath` set to Edge
-and run with the system `node`. All slides are laid out at once (inactive ones just have `opacity:0`), so computed styles
+and run with the system `node`. Navigation is forward-only (ArrowRight), so screenshot slides in deck order; click toggles with selectors such as `#tfM button:nth-of-type(2)`. Scripts go in the scratchpad, not the repo. All slides are laid out at once (inactive ones just have `opacity:0`), so computed styles
 can be read for every slide without navigating. Charts are drawn by the hooks at load, so do not compare SVG contents between runs.
 
 ## Deck conventions
@@ -47,6 +47,8 @@ can be read for every slide without navigating. Charts are drawn by the hooks at
 - Chart helpers (`barPath`, `axisB`, `studyMeans`, `normPDF`, `mulberry32`, `qcards`, ...) are in `shared/deck.js`; use them instead of rewriting.
 - Colours come from the CSS variables (`--pc1`, `--pc2`, `--sc1`, `--ink`, `--ink2`, `--muted`, `--wash`, `--line`, `--pop`) and the JS object `C`.
 - Every slide has `<aside class="notes">` (speaker notes, shown with N). Keep them updated when slide content changes.
+- Interactive charts: use real data (GBSG2, lung) next to a simulated world with a known truth, and say the truth on the slide. Put step/effect names in a key above the plot, not beside the marks (small effects make labels collide with points); give any label drawn over data a white halo (`paint-order:stroke`). Reuse the model toggles (`segButtons`) rather than adding new controls.
+- A slide that adds content usually needs three more edits: its speaker notes, the take-home/statements slides if they should mention it, and the `hands-on` slide (sections, timing) if a notebook section changes.
 - Tokens such as `__PREV__`, `__NEXT__`, `__LOGO_POS__`, `__JSON:name__` are replaced by the build; leave them in place.
 - Data: GBSG2 breast cancer trial (Day 1), airway RNA-seq (Day 2 T6), lung / GBSG2 survival (Day 3).
 
@@ -54,6 +56,11 @@ can be read for every slide without navigating. Charts are drawn by the hooks at
 
 - Run in **Google Colab**, so the kernelspec is `python3` ("Python 3"), not a local conda kernel. Keep imports and setup cells in every notebook (do not factor them out).
 - The collated notebooks keep every original cell and add a `# Hands-on k: Title` header cell before each topic.
+- **Edit the per-topic notebook, then mirror the change into the collated one** (same cells, same ids; check the section is identical). Do not patch a helper across the whole collated file: setup cells differ per topic, so limit changes to the `# Hands-on k:` range.
+- Notebook code is roles-based (`R["outcome"]`, `R["group"]`, `R["group2"]`, `R["x"]`) with helpers `cat()`, `tidy()`, `nice()`, `show_truth()`; new sections should work for every dataset choice (`gbsg2`, `lung`, `simulated`). Cells that students change start with `# 🔧 CHANGE THIS`.
+- Write notebooks with `json.dumps(nb, indent=1, ensure_ascii=False)` and no trailing newline (matches Colab/nbformat 4.5 output, so diffs stay small).
+- Test a notebook by executing its code cells for all three datasets with `MPLBACKEND=Agg` and the conda env's DLL directories on `PATH` (see the global CLAUDE.md for numpy exit 127).
+- When a hands-on changes (content or timing), the facilitator notes in the private `facilitator/` repo need a matching update; tell the user, since this repo cannot hold them.
 
 ## Git and environment
 
