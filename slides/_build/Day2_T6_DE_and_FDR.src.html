@@ -131,6 +131,27 @@
   <aside class="notes">Assign designs. The airway samples come from 4 cell lines, each measured with and without dexamethasone: a paired design.</aside>
 </section>
 
+<!-- ============ 6b THE AIRWAY DATA ============ -->
+<section class="slide" id="airway">
+  <h1>The data: airway cells and a <em>steroid</em>.</h1>
+  <div class="row" style="gap:30px">
+    <div class="col" style="flex:0 0 470px">
+      <p class="kicker" style="margin:0 0 6px">4 cell lines × 2 conditions = 8 samples</p>
+      <table class="ttab" id="awTab"></table>
+      <p class="small" style="margin-top:10px">Every cell line is measured <b>twice</b>, once without and once with the drug: each row is a <b>pair</b>, like the same mouse before and after on Day 1.</p>
+    </div>
+    <div class="col">
+      <div class="card" style="padding:12px 18px;margin-bottom:10px"><p class="small" style="margin:0"><b>Cells:</b> primary human <b>airway smooth muscle</b> cells, the muscle that narrows the airways in asthma, grown from 4 donors ("cell lines").</p></div>
+      <div class="card" style="padding:12px 18px;margin-bottom:10px"><p class="small" style="margin:0"><b>Treatment:</b> <b>dexamethasone</b> (1 µM, 18 h) or untreated control. Dexamethasone is a glucocorticoid, the same class of drug as asthma inhalers.</p></div>
+      <div class="card" style="padding:12px 18px;margin-bottom:10px"><p class="small" style="margin:0"><b>Measured:</b> RNA-seq read counts for every gene; after dropping genes with almost no reads, <b id="awN"></b> genes are tested, each with its own DESeq2 model.</p></div>
+      <div class="card" style="padding:12px 18px"><p class="small" style="margin:0"><b>Question:</b> which genes does dexamethasone switch up or down? Known responders include <i>FKBP5</i>, <i>TSC22D3</i>, <i>PER1</i>, <i>DUSP1</i> and <i>CRISPLD2</i>.</p></div>
+      <p class="tiny" style="margin-top:8px">Himes et al. (2014) <i>PLoS ONE</i> 9: e99625 · GEO GSE52778 · Bioconductor package <code>airway</code></p>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · section C · the dataset</span></div>
+  <aside class="notes">Before the results, make sure everyone knows what the samples are. Airway smooth muscle cells from four donors, each split in two: one dish left untreated, one treated with dexamethasone, a glucocorticoid like the steroids in asthma inhalers. So there are only 8 samples, but they come in 4 pairs. The paper (Himes et al. 2014) used this to find glucocorticoid-responsive genes; CRISPLD2 was their headline gene, and FKBP5, TSC22D3 (GILZ), PER1 and DUSP1 are classic steroid-response genes, so they make good sanity checks if pairs look them up in their results. Ask the room before moving on: what differs more, two cell lines, or the same cell line with and without the drug? That's the question the next slide answers. On the next slide each dot is a gene: x = log2 fold change (1 = doubled, −1 = halved), y = −log10 p (higher = smaller p).</aside>
+</section>
+
 <!-- ============ 7 PAIRED vs UNPAIRED ============ -->
 <section class="slide" id="design">
   <h1>Pairing by cell line finds <em>more</em> genes.</h1>
@@ -161,6 +182,36 @@
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · section D</span></div>
   <aside class="notes">Always plot this before trusting a DE analysis. A healthy histogram is a flat floor plus a spike at zero. A hump in the middle or a pile near 1 suggests a problem: a wrong model, unmodelled batch, or filtering issues. Here the floor says roughly two thirds of the genes are unchanged by dexamethasone.</aside>
+</section>
+
+<!-- ============ 8b SPLIT SET-UP ============ -->
+<section class="slide" id="split-setup">
+  <h1>Does the gene list <em>replicate</em>? Split the experiment.</h1>
+  <div class="row" style="gap:16px;align-items:stretch;margin-top:10px">
+    <div class="col"><div class="card" style="height:100%">
+      <p class="kicker" style="margin:0 0 8px">1 · Split the 4 cell lines</p>
+      <div class="split" style="flex-wrap:wrap"><span style="border-color:var(--sc1);color:var(--sc1)">N052611</span><span style="border-color:var(--sc1);color:var(--sc1)">N061011</span></div>
+      <p class="small" style="margin:0 0 12px">2 cell lines for <b style="color:var(--sc1)">discovery</b></p>
+      <div class="split" style="flex-wrap:wrap"><span style="border-color:var(--pc2);color:var(--pc2)">N080611</span><span style="border-color:var(--pc2);color:var(--pc2)">N61311</span></div>
+      <p class="small" style="margin:0">the other 2 for <b style="color:var(--pc2)">replication</b></p>
+    </div></div>
+    <div class="col" style="flex:0 0 auto;align-self:center;font-size:40px;color:var(--muted)">→</div>
+    <div class="col"><div class="card" style="height:100%">
+      <p class="kicker" style="margin:0 0 8px">2 · Analyse each half alone</p>
+      <p class="small" style="margin:0 0 8px">The same paired DESeq2 model, run twice: once on the 4 discovery samples, once on the 4 replication samples.</p>
+      <p class="small" style="margin:0">Each run gives every gene a <b>log2 fold change</b> and a <b>padj</b>. Two independent experiments on the same question.</p>
+    </div></div>
+    <div class="col" style="flex:0 0 auto;align-self:center;font-size:40px;color:var(--muted)">→</div>
+    <div class="col"><div class="card" style="height:100%">
+      <p class="kicker" style="margin:0 0 8px">3 · Compare gene by gene</p>
+      <p class="small" style="margin:0 0 8px">Plot each gene's fold change in discovery (x) against replication (y).</p>
+      <p class="small" style="margin:0">On the diagonal: the same answer twice. Off it: noise. In the opposite quadrants: the direction <b>flipped</b>.</p>
+    </div></div>
+  </div>
+  <div class="callout" style="margin-top:18px;font-size:20px">✍️ <b>Predict:</b> take the genes that were <b>significant in discovery</b>. In replication, will their fold changes be larger, about the same, or smaller?</div>
+  <p class="tiny" style="margin-top:10px">Each half has only 2 cell lines, so its power is low: "not significant in replication" does not mean "false". Watch the fold changes, not just the p-values.</p>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The winner's curse (Day 1 · Topic 5) · the set-up</span></div>
+  <aside class="notes">This is the set-up for the next slide, which uses the same airway counts. We pretend we had run two small experiments instead of one: 2 cell lines each, 4 samples each, and analyse each half with the paired model from section C. Both halves estimate the same true fold changes with independent noise, so with no selection the cloud should sit symmetrically around the diagonal. The interesting question is what happens after we select: the genes we would put on a slide or send for qPCR are the significant ones, or the biggest fold changes, in the discovery half. Take a show of hands on the prediction before moving on. (The next slide has buttons to choose which cell lines go into discovery; the pair shown here is the first option.) The caveat matters: with 2 cell lines per half, many real genes will fail to reach padj &lt; 0.05 in replication, so judge replication by the fold changes and their direction.</aside>
 </section>
 
 <!-- ============ 9 WINNER'S CURSE ============ -->
@@ -331,6 +382,14 @@ hooks['truth']={init(){
     document.getElementById('trTab').innerHTML='<tr><th>rule</th><th>called</th><th>false share</th><th>true found</th></tr>'+rules.map(r=>`<tr><td>${r.n}</td><td>${r.t+r.fa}</td><td class="${r.fa/(r.t+r.fa||1)>.1?'hi':''}">${d3.format('.1%')(r.fa/Math.max(1,r.t+r.fa))}</td><td>${r.t} / ${nde}</td></tr>`).join('');
     document.getElementById('trMsg').innerHTML=frac===0?'Nothing is real: raw p still calls ~500 genes. BH and Bonferroni call (almost) none.':'BH keeps the false share near 5% while finding nearly all the true genes; Bonferroni is cleaner but misses more.'}
   segButtons('trFrac',[[0,'0'],[.01,'1%'],[.1,'10%'],[.3,'30%']],frac,v=>{frac=v;draw()});document.getElementById('trAgain').onclick=draw;draw();
+}};
+
+/* ---- 6b the airway data ---- */
+hooks['airway']={init(){
+  const dot=c=>`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c};vertical-align:-2px"></span>`;
+  document.getElementById('awTab').innerHTML='<tr><th>cell line</th><th>control</th><th>dexamethasone</th></tr>'+
+    ['N61311','N052611','N080611','N061011'].map(l=>`<tr><td>${l}</td><td>${dot(C.ink2)} 1 sample</td><td>${dot(C.pc2)} 1 sample</td></tr>`).join('');
+  document.getElementById('awN').textContent=d3.format(',')(DE.paired.mlp.filter(v=>v!=null).length);
 }};
 
 /* ---- 7 volcano ---- */
