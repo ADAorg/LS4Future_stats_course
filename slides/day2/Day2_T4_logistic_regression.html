@@ -800,7 +800,7 @@ hooks['forest']={init(){
     r.filter(d=>d.t).append('text').attr('class','lbl pink').attr('x',d=>x(d.t)).attr('y',-20).attr('text-anchor','middle').style('font-size','12px').text(d=>`truth ${d.t}`);
     document.getElementById('foOut').textContent=ds.yl;document.getElementById('foPrev').innerHTML=`${d3.format('.0%')(mean(ds.rows.map(r=>r.y)))} <small>of ${ds.rows.length}</small>`;
     document.getElementById('foTruth').innerHTML=ds.truth?'Pink ticks: the odds ratios built into the simulation.':''}
-  segButtons('foDs',[['gbsg2','GBSG2'],['lung','Lung'],['sim','Simulated']],'gbsg2',draw);draw('gbsg2');
+  segButtons('foDs',[['gbsg2','GBSG2'],['sim','Simulated']],'gbsg2',draw);draw('gbsg2');
 }};
 
 /* ---- 8 probabilities ---- */
@@ -828,7 +828,7 @@ hooks['probs']={init(){
     const ps=lev.map((l,j)=>expit(f.b[0]+f.b[1]*v+(j?f.b[j+1]:0)));
     document.getElementById('prTab').innerHTML=`<tr><th>${ds.gl}</th><th>predicted P</th><th>vs ${lev[0]}</th><th>OR</th></tr>`+lev.map((l,j)=>`<tr><td>${l}</td><td>${d3.format('.1%')(ps[j])}</td><td>${j?d3.format('+.1f')(100*(ps[j]-ps[0]))+' pts':'–'}</td><td>${j?d3.format('.2f')(f.coef[j+1].or):'1'}</td></tr>`).join('');
     document.getElementById('prMsg').innerHTML=sc==='p'?'On the probability scale the curves are <b>not parallel</b>: the gap between groups changes with '+ds.xs+'.':'On the log-odds scale the lines are <b>parallel</b>: the odds ratio is the same everywhere.'}
-  segButtons('prDs',[['gbsg2','GBSG2'],['lung','Lung'],['sim','Simulated']],k,v=>{k=v;draw()});segButtons('prScale',[['p','probability'],['lo','log-odds']],sc,v=>{sc=v;draw()});
+  segButtons('prDs',[['gbsg2','GBSG2'],['sim','Simulated']],k,v=>{k=v;draw()});segButtons('prScale',[['p','probability'],['lo','log-odds']],sc,v=>{sc=v;draw()});
   sl.oninput=draw;draw();
 }};
 
