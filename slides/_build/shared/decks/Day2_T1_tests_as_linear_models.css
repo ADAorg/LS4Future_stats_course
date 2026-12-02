@@ -15,3 +15,11 @@
 .dtab th{font-weight:400;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
 .dtab td.one{color:var(--pc2);font-weight:600}
 .dtab tr:hover td{background:var(--wash)}
+.ttab tr.hl td{background:var(--wash);color:var(--pc2)}
+.pred{font-size:26px;line-height:1.35;margin:14px 0 0;font-variant-numeric:tabular-nums}
+.pred b{font-weight:400;color:var(--pc2)}
+.qa{background:var(--wash);border-radius:14px;padding:12px 18px;margin-bottom:10px;cursor:pointer}
+.qa .h{font-size:12px;letter-spacing:.1em;color:var(--muted)}
+.qa .q{font-size:20px;line-height:1.35;color:var(--ink);margin:2px 0 0}
+.qa .a{display:none;font-size:17px;line-height:1.4;color:var(--ink2);margin:8px 0 0}
+.qa.on .a{display:block}
