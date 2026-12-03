@@ -20,3 +20,10 @@ Input: the airway counts the HO6 notebook loads, saved in one folder (`<data_dir
 
 The reruns reproduce the stored halves in `airway_de.json` (PyDESeq2 0.6): fold-change correlation ≥ 0.999 and over 99.9% of
 genes with the same padj < 0.05 call. The script that produced `airway_de.json` itself is not in the repo.
+
+## Airway dispersions (`airway_disp.json`, Day 2 T6 "deseq" slide)
+
+`make_airway_dispersion.py <data_dir> ../airway_disp.json` (same input as above, about 1 min) runs the paired model on all
+8 samples and writes the size factors and reads per sample, the gene-wise and final dispersions of 5,000 random genes,
+the fitted trend, and the counts behind padj (19,271 tested, 3,737 removed by independent filtering). With PyDESeq2 0.5.4 it
+calls 3,077 genes at padj < 0.05, against 3,075 in `airway_de.json`; the slide shows the latter, as the volcano slide does.
