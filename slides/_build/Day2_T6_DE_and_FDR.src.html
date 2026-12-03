@@ -88,7 +88,22 @@
     <div class="col" style="flex:1"><div class="stepbox" id="bhText" style="font-size:17px"></div></div>
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · how each rule draws its line</span></div>
-  <aside class="notes">A small world: 200 genes, 30 truly changed. Step 1: sort all p-values from smallest to largest; we show the first 70. Step 2: raw p &lt; 0.05 calls everything under the flat line, including a pile of grey (null) genes. Step 3: Bonferroni's line is 0.05/200, almost on the floor: only the strongest true genes pass. Step 4: BH's line rises with rank (0.05 × k/200): you go along the sorted list and keep everything up to the last gene that sits under the line. Most true genes are in, and only a few grey ones: about 5% of the list.</aside>
+  <aside class="notes">A small world: 200 genes, 30 truly changed. Step 1: sort all p-values from smallest to largest; we show the first 70. Step 2: raw p &lt; 0.05 calls everything under the flat line, including a pile of grey (null) genes. Step 3: Bonferroni's line is 0.05/200, almost on the floor: only the strongest true genes pass. Step 4: BH's line rises with rank (0.05 × k/200): you go along the sorted list and keep everything up to the last gene that sits under the line. Most true genes are in, and only a few grey ones: about 5% of the list. The next slide does BH by hand on 10 genes.</aside>
+</section>
+
+<!-- ============ 4b BH BY HAND ============ -->
+<section class="slide" id="bh-how">
+  <h1>Benjamini–Hochberg <em>by hand</em>: 10 genes.</h1>
+  <div class="steps" id="bhhSteps"></div>
+  <div class="row" style="gap:28px">
+    <div class="col" style="flex:0 0 640px"><table class="ttab" id="bhhTab"></table></div>
+    <div class="col">
+      <svg id="bhhSvg" width="484" height="220"></svg>
+      <div id="bhhText" style="margin-top:6px"></div>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · the BH procedure, step by step</span></div>
+  <aside class="notes">A worked example small enough to do on paper: m = 10 genes, target FDR α = 0.05. Step 1: the p-values as they come out of the analysis. For comparison, raw p &lt; 0.05 would call 6 genes and Bonferroni (p &lt; 0.005) only 1. Step 2: sort them and number them; the rank k is all BH needs. Step 3: each rank gets its own threshold, 0.05 × k / 10, so the smallest p-value faces Bonferroni's threshold and the largest faces the plain 0.05. Step 4: the key rule, and the one people get wrong: find the LAST (largest) rank whose p-value is under its threshold, and call it and every gene above it. Rank 4 (p = 0.019 ≤ 0.020) passes, so ranks 1–4 are called, including rank 3 (gene H, p = 0.018), which is above its own threshold of 0.015. You do not stop at the first failure; that would be a different, stricter procedure. Step 5: the adjusted p-value turns this into one number per gene: p × m / k, then going up from the bottom, replace each value by the smallest value at or below it, so that padj never goes down as p goes up. Gene H's 0.06 becomes 0.0475 (taken from rank 4), so it is called, consistent with step 4. padj ≤ 0.05 gives exactly the BH list, and padj is the smallest FDR target at which the gene would make the list. This is DESeq2's padj, R's p.adjust(method = "BH") and statsmodels' multipletests(method = "fdr_bh"). It is a property of the list, not a per-gene probability (statement 1 at the end).</aside>
 </section>
 
 <!-- ============ 5 TRUTH ============ -->
@@ -402,7 +417,49 @@ hooks['rules']={init(){
     const n=rule?called[rule]:0;shade.transition().duration(400).attr('width',rule?Math.max(0,x(n+.5)-x(.5)):0);
     dots.transition().duration(400).attr('fill',(g,k)=>rule?(k<n?(isDE[g]?C.pc2:C.sc1):C.popL):C.pc1);
     const fal=rule?o.slice(0,n).filter(g=>!isDE[g]).length:0;
-    document.getElementById('bhText').innerHTML=`<div class="stepbox"><h3>${T[s][0]}</h3>${T[s][1]}${rule?`<p><b>${n}</b> called: <span style="color:var(--pc2)">${n-fal} true</span>, <span style="color:var(--sc1)">${fal} false</span> (${d3.format('.0%')(n?fal/n:0)} of the list).</p>`:''}</div>`});
+    document.getElementById('bhText').innerHTML=`<div class="stepbox"><h3>${T[s][0]}</h3>${T[s][1]}${rule?`<p><b>${n}</b> called: <span style="color:var(--pc2)">${n-fal} true</span>, <span style="color:var(--sc1)">${fal} false</span> (${d3.format('.0%')(n?fal/n:0)} of the list).</p>`:''}</div>`}).go(0);
+}};
+
+/* ---- 4b BH by hand: 10 genes, step by step ---- */
+hooks['bh-how']={init(){
+  const m=10,a=.05,f=d3.format('.3~f'),f4=d3.format('.4~f');
+  const G=[['A',.38],['B',.019],['C',.001],['D',.89],['E',.042],['F',.008],['G',.20],['H',.018],['I',.61],['J',.041]];
+  const S=[...G].sort((u,v)=>u[1]-v[1]).map(([g,p],i)=>({g,p,k:i+1,line:a*(i+1)/m,raw:p*m/(i+1)}));
+  // padj: running minimum of p*m/k from the bottom; src = the rank the minimum came from
+  let mn=Infinity,src=m;for(let i=m-1;i>=0;i--){if(S[i].raw<mn){mn=S[i].raw;src=i+1}S[i].adj=mn;S[i].src=src}
+  let K=0;S.forEach(d=>{if(d.p<=d.line)K=d.k});
+  const miss=S.filter(d=>d.k<K&&d.p>d.line),nRaw=S.filter(d=>d.p<a).length,nBon=S.filter(d=>d.p<a/m).length;
+  const W=484,H=220,mm={l:56,r:12,t:12,b:38},svg=d3.select('#bhhSvg');
+  const x=d3.scaleLinear().domain([.5,m+.5]).range([mm.l,W-mm.r]),y=d3.scaleLinear().domain([0,.06]).range([H-mm.b,mm.t]);
+  svg.append('g').attr('transform',`translate(${mm.l},0)`).call(g=>axisL(g,y,3,W-mm.l-mm.r));
+  svg.append('g').attr('transform',`translate(0,${H-mm.b})`).call(g=>axisB(g,x,10));
+  svg.append('text').attr('class','axlab').attr('x',(W+mm.l)/2).attr('y',H-4).attr('text-anchor','middle').text('rank k');
+  svg.append('text').attr('class','axlab').attr('transform',`translate(14,${(H-mm.b+mm.t)/2}) rotate(-90)`).attr('text-anchor','middle').text('p-value');
+  const shade=svg.append('rect').attr('x',x(.5)).attr('y',mm.t).attr('height',H-mm.b-mm.t).attr('width',0).attr('fill',C.pc2).attr('opacity',.08);
+  const ln=svg.append('line').attr('x1',x(.5)).attr('y1',y(a*.5/m)).attr('x2',x(m+.5)).attr('y2',y(a*(m+.5)/m)).attr('stroke',C.pc2).attr('stroke-width',2.5).attr('opacity',0);
+  const halo=s=>s.style('stroke','#fff').style('stroke-width','4px').style('stroke-linejoin','round').style('paint-order','stroke');
+  const lnLab=svg.append('text').attr('class','lbl purple').attr('x',x(8.5)).attr('y',y(a*8.5/m)+24).attr('text-anchor','middle').style('font-size','14px').call(halo).attr('opacity',0).text('line: 0.05 × k / 10');
+  const off=S.filter(d=>d.p>.06);
+  const offLab=svg.append('text').attr('class','lbl').attr('x',x(off[0].k)-12).attr('y',y(.06)+5).attr('text-anchor','end').style('font-size','13px').style('fill',C.muted).call(halo).attr('opacity',0).text(`p ≥ ${f(off[0].p)}, off the chart`);
+  const dots=svg.append('g').selectAll('circle').data(S).join('circle').attr('r',6).attr('cx',d=>x(d.k)).attr('cy',d=>y(Math.min(d.p,.06))).attr('stroke','#fff').attr('stroke-width',1.5).attr('opacity',0)
+    .on('mousemove',(ev,d)=>showTip(ev,`rank ${d.k} · gene ${d.g}: p = ${f(d.p)}`)).on('mouseleave',hideTip);
+  function table(s){const rows=s===0?G.map(([g,p])=>({g,p})):S;
+    let h='<tr>'+(s?'<th>rank k</th>':'')+'<th>gene</th><th>p</th>'+(s>=2?'<th>0.05 × k / 10</th><th>p ≤ line?</th>':'')+(s>=4?'<th>p × 10 / k</th><th>padj</th>':'')+'</tr>';
+    rows.forEach(d=>{const on=s>=3&&d.k<=K,ok=d.p<=d.line;
+      h+=`<tr${on?' style="background:var(--wash)"':''}>`+(s?`<td>${d.k}</td>`:'')+`<td>gene ${d.g}</td><td>${f(d.p)}</td>`+
+        (s>=2?`<td>${f(d.line)}</td><td class="${ok?'pu':'hi'}">${ok?'✓':'✗'}${on&&!ok?' <span class="tiny">yet called</span>':''}</td>`:'')+
+        (s>=4?`<td>${f4(d.raw)}</td><td class="${d.adj<=a?'pu':''}">${f4(d.adj)}${d.src!==d.k?` <span class="tiny">← rank ${d.src}</span>`:''}</td>`:'')+'</tr>'});
+    document.getElementById('bhhTab').innerHTML=h}
+  const T=[['1 · Ten genes, ten p-values',`<p>m = 10 tests, target FDR 5%.</p><p>For comparison: raw p &lt; 0.05 would call <b>${nRaw}</b>, Bonferroni (p &lt; 0.005) only <b>${nBon}</b>.</p>`],
+    ['2 · Sort and rank','<p>Smallest p-value first. Its rank k is all BH needs.</p>'],
+    ['3 · One threshold per rank','<p>Rank k is compared with 0.05 × k / 10: Bonferroni\'s threshold for the top gene, the plain 0.05 for the last.</p>'],
+    ['4 · Find the last ✓',`<p>Rank ${K} is the <b>last</b> gene under its line: call it <b>and every gene above it</b>.${miss.length?` Gene ${miss.map(d=>d.g).join(', ')} is called although it misses its own line.`:''}</p><p><b>${K}</b> genes called.</p>`],
+    ['5 · Adjusted p-values','<p>padj = p × 10 / k; then, from the bottom up, keep the smallest value so far.</p><p>padj ≤ 0.05 gives the same list. This is DESeq2\'s <code>padj</code>.</p>']];
+  stepper('bhhSteps',5,s=>{table(s);
+    dots.transition().duration(400).attr('opacity',s?1:0).attr('fill',d=>s<2?C.pc1:s===2?(d.p<=d.line?C.pc2:C.sc1):(d.k<=K?C.pc2:C.popL));
+    ln.transition().duration(400).attr('opacity',s>=2?1:0);lnLab.transition().duration(400).attr('opacity',s>=2?1:0);offLab.transition().duration(400).attr('opacity',s?1:0);
+    shade.transition().duration(400).attr('width',s>=3?x(K+.5)-x(.5):0);
+    document.getElementById('bhhText').innerHTML=`<div class="stepbox"><h3>${T[s][0]}</h3>${T[s][1]}</div>`}).go(0);
 }};
 
 /* ---- 5 truth ---- */
