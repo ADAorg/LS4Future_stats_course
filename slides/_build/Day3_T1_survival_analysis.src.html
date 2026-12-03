@@ -84,6 +84,29 @@
   <aside class="notes">GBSG2: hormone therapy vs none, recurrence-free survival. Lung: women vs men, overall survival. Point at the numbers at risk: the right end of each curve rests on a handful of patients, so the last big drops mean little. Always report survival at a fixed, clinically meaningful time with the median; when the median isn't reached, the fixed-time number is all you have.</aside>
 </section>
 
+<!-- ============ 5a HAZARD ============ -->
+<section class="slide" id="hazard-def">
+  <h1>The hazard: the event rate <em>right now</em>.</h1>
+  <div class="row" style="gap:26px">
+    <div class="col">
+      <p class="kicker" style="margin:0 0 4px">Definition</p>
+      <div class="card" style="padding:10px 16px;font-size:20px;line-height:1.5">h(t) ≈ P(event in the next Δt | event-free at t) / Δt</div>
+      <p class="small" style="margin:6px 0 12px">A <b>rate</b>, in events per person per unit time (e.g. 0.1 per year), and <b>conditional</b>: only people who have reached t without the event count.</p>
+      <p class="kicker" style="margin:0 0 4px">From data</p>
+      <p class="small" style="margin:0 0 12px">At each event time: <b>d<sub>i</sub> / n<sub>i</sub></b>, events over the number at risk. Kaplan–Meier multiplies 1 − d<sub>i</sub>/n<sub>i</sub>; the log-rank test compares d<sub>i</sub>/n<sub>i</sub> between groups. Over an interval: events ÷ person-time at risk.</p>
+      <p class="kicker" style="margin:0 0 4px">Hazard vs risk</p>
+      <p class="small" style="margin:0">Hazard is the <b>speed</b> now; the risk so far, 1 − S(t), is the <b>distance</b> covered. S(t) = exp(−∫₀ᵗ h). With a constant hazard, S(t) = e<sup>−ht</sup>: 0.1 per year gives S(5 years) = e<sup>−0.5</sup> ≈ 61%.</p>
+    </div>
+    <div class="col" style="flex:0 0 610px">
+      <div class="controls" style="margin:0 0 4px"><div class="seg" id="hdW"><span class="lab">Hazard</span></div></div>
+      <svg id="hdSvg" width="610" height="392"></svg>
+      <p class="small" id="hdMsg" style="margin:2px 0 0;font-size:16px"></p>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · what a hazard is</span></div>
+  <aside class="notes">Before testing whether two groups have the same hazard, we need to say what a hazard is. It is the event rate at a given moment among the people who have reached that moment without the event: "of those still recurrence-free at 3 years, how many per year have a recurrence now?" It is a rate, not a probability (it can exceed 1 per year, and its unit is per unit time), and it is conditional on survival so far. In data, the hazard at an event time is simply events / number at risk, the same dᵢ/nᵢ that Kaplan–Meier turns into survival (1 − dᵢ/nᵢ) and that the log-rank test compares between groups. Over an interval, events divided by the person-time at risk in it. Speed and distance: the hazard is how fast events are happening now; 1 − S(t) is how far you have come. Click through the shapes (simulated, truth stated): a constant hazard gives the exponential curve, falling at the same relative pace; a rising hazard (ageing, wear) gives a curve that starts flat and then drops faster; a falling hazard (the risky period just after surgery or diagnosis) drops steeply first, then flattens. Same S(t) at one time point can come from very different hazards. GBSG2: the hazard of recurrence, estimated year by year as events per patient-year at risk, both arms pooled: lowest in year 1, highest in year 2 (about 0.2 per year), then roughly 0.12 to 0.18 per year, with no clear trend; the bars at the right rest on fewer and fewer patients, so they are noisy. Read the two panels together: S(t) falls fastest where the hazard bars are tallest. Next: the log-rank test asks whether two groups share the same hazard at every time; then the hazard ratio compares them.</aside>
+</section>
+
 <!-- ============ 5b LOG-RANK: THE IDEA ============ -->
 <section class="slide" id="logrank-idea">
   <h1>The log-rank test: the same <em>hazard</em> in both groups?</h1>
@@ -422,6 +445,44 @@ hooks['kmreal']={init(){
   svg.on('mousemove',ev=>{const [mx]=d3.pointer(ev);if(mx<m.l||mx>W-m.r){hov.attr('opacity',0);hideTip();return}const ds=DS[k],t=x.invert(mx);hov.attr('x1',mx).attr('x2',mx).attr('opacity',.4);
     showTip(ev,`${d3.format(',.0f')(t)} ${ds.unit}: `+ds.km.map((kk,j)=>`${ds.groups[j]} ${pct(kk.S(t))}`).join(' · '))}).on('mouseleave',()=>{hov.attr('opacity',0);hideTip()});
   segButtons('krDs',[['gbsg2','GBSG2 · hormone therapy'],['lung','Lung · sex'],['sim','Simulated · drug']],k,v=>{k=v;draw()});draw();
+}};
+
+/* ---- 5a hazard: h(t) above S(t); three simulated shapes (truth known) and GBSG2 estimated year by year ---- */
+hooks['hazard-def']={init(){
+  const W=610,H=392,m={l:56,r:16},P1={t:22,b:162},P2={t:212,b:358},T0=3,svg=d3.select('#hdSvg');
+  const WORLDS={
+    constant:{h:t=>.15,txt:'h(t) = 0.15 per year at every time'},
+    rising:{h:t=>.03*t,txt:'h(t) = 0.03 × t per year: rises with time (ageing, wear)'},
+    falling:{h:t=>.05+.45*Math.exp(-.6*t),txt:'h(t) = 0.05 + 0.45 e<sup>−0.6t</sup> per year: high early, then low (after surgery)'}};
+  // GBSG2, both arms pooled: events per patient-year at risk in each year of follow-up, and Kaplan–Meier
+  const yr=365.25,tY=DATA.time.map(v=>v/yr),ev=DATA.cens,NY=7;
+  const gb=d3.range(NY).map(k=>{let d=0,pt=0;tY.forEach((v,i)=>{if(v>k){pt+=Math.min(v,k+1)-k;if(v<=k+1&&ev[i])d++}});return{k,h:d/pt,d,pt}});
+  const gkm=km(tY,ev);
+  const x=d3.scaleLinear().range([m.l,W-m.r]),y1=d3.scaleLinear().range([P1.b,P1.t]),y2=d3.scaleLinear().domain([0,1]).range([P2.b,P2.t]);
+  const gx1=svg.append('g').attr('transform',`translate(0,${P1.b})`),gx2=svg.append('g').attr('transform',`translate(0,${P2.b})`),gy1=svg.append('g').attr('transform',`translate(${m.l},0)`);
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(g=>axisL(g,y2,4,W-m.l-m.r)).selectAll('.tick text').text(d=>pct(d));
+  svg.append('text').attr('class','lbl').attr('x',m.l).attr('y',P1.t-8).style('font-size','14px').text('hazard h(t), events per person per year');
+  svg.append('text').attr('class','lbl').attr('x',m.l).attr('y',P2.t-8).style('font-size','14px').text('survival S(t) = exp(−area under h up to t)');
+  svg.append('text').attr('class','axlab').attr('x',W-m.r).attr('y',H-1).attr('text-anchor','end').style('font-size','13px').text('years');
+  const lay=svg.append('g');
+  function draw(w){lay.selectAll('*').remove();const isG=w==='gbsg2',xm=isG?NY:10;x.domain([0,xm]);
+    gx1.call(g=>axisB(g,x,xm));gx2.call(g=>axisB(g,x,xm));
+    const hmax=isG?d3.max(gb,b=>b.h):d3.max(d3.range(0,10.01,.05),t=>WORLDS[w].h(t));y1.domain([0,hmax*1.15]).nice();gy1.call(g=>axisL(g,y1,4,W-m.l-m.r));
+    lay.append('line').attr('x1',x(T0)).attr('x2',x(T0)).attr('y1',P1.t).attr('y2',P2.b).attr('stroke',C.muted).attr('stroke-dasharray','3 4');
+    let hT,sT;
+    if(isG){gb.forEach(b=>lay.append('path').attr('fill',C.pc2).attr('opacity',b.k===T0?1:.55).attr('d',barPath(x(b.k)+2,x(b.k+1)-2,y1(0),y1(b.h),3))
+        .on('mousemove',ev2=>showTip(ev2,`year ${b.k+1}: ${b.d} events / ${fmt1(b.pt)} patient-years = <b>${fmt2(b.h)}</b> per year`)).on('mouseleave',hideTip));
+      lay.append('path').attr('fill','none').attr('stroke',C.pc2).attr('stroke-width',3).attr('d',d3.line().curve(d3.curveStepAfter).x(d=>x(d[0])).y(d=>y2(d[1]))(gkm.pts.filter(p=>p[0]<=NY).concat([[NY,gkm.S(NY)]])));
+      hT=gb[T0].h;sT=gkm.S(T0)}
+    else{const H0=WORLDS[w].h,ts=d3.range(0,10.001,.05);let cum=0;const S=ts.map((t,i)=>{if(i)cum+=(H0(t)+H0(ts[i-1]))/2*.05;return Math.exp(-cum)});
+      lay.append('path').attr('fill','none').attr('stroke',C.pc2).attr('stroke-width',3).attr('d',d3.line().x((t)=>x(t)).y(t=>y1(H0(t)))(ts));
+      lay.append('path').attr('fill','none').attr('stroke',C.pc2).attr('stroke-width',3).attr('d',d3.line().x((t)=>x(t)).y((t,i)=>y2(S[i]))(ts));
+      hT=H0(T0);sT=S[Math.round(T0/.05)]}
+    lay.append('circle').attr('cx',x(isG?T0+.5:T0)).attr('cy',y1(hT)).attr('r',6).attr('fill',C.sc1).attr('stroke','#fff').attr('stroke-width',2);
+    lay.append('circle').attr('cx',x(T0)).attr('cy',y2(sT)).attr('r',6).attr('fill',C.sc1).attr('stroke','#fff').attr('stroke-width',2);
+    document.getElementById('hdMsg').innerHTML=(isG?`GBSG2, both arms (686 patients): recurrences per patient-year at risk, year by year. Year 4: <b>${fmt2(hT)}</b> per year; S(3 years) = <b>${pct(sT)}</b>.`
+      :`Simulated, truth: ${WORLDS[w].txt}. At 3 years: h = <b>${fmt2(hT)}</b> per year, S = <b>${pct(sT)}</b>.`)}
+  segButtons('hdW',[['constant','constant'],['rising','rising'],['falling','falling'],['gbsg2','GBSG2 (estimated)']],'constant',draw);draw('constant');
 }};
 
 /* ---- 6 log-rank ---- */
