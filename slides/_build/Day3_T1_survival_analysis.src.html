@@ -84,6 +84,40 @@
   <aside class="notes">GBSG2: hormone therapy vs none, recurrence-free survival. Lung: women vs men, overall survival. Point at the numbers at risk: the right end of each curve rests on a handful of patients, so the last big drops mean little. Always report survival at a fixed, clinically meaningful time with the median; when the median isn't reached, the fixed-time number is all you have.</aside>
 </section>
 
+<!-- ============ 5b LOG-RANK: THE IDEA ============ -->
+<section class="slide" id="logrank-idea">
+  <h1>The log-rank test: the same <em>hazard</em> in both groups?</h1>
+  <div class="row" style="gap:28px">
+    <div class="col">
+      <p class="kicker" style="margin:0 0 4px">Objective</p>
+      <p class="small" style="margin:0 0 12px">Compare two <b>whole survival curves</b>, using every patient, censored ones included, without assuming any shape for the curves.</p>
+      <p class="kicker" style="margin:0 0 4px">What is tested</p>
+      <p class="small" style="margin:0 0 12px"><b>H₀:</b> the two groups have the <b>same hazard at every time</b> (identical survival curves).<br><b>H₁:</b> they differ.</p>
+      <p class="kicker" style="margin:0 0 4px">At each event time: a 2 × 2 table</p>
+      <table class="ttab" style="margin-bottom:8px"><tr><th></th><th>events</th><th>at risk</th></tr>
+        <tr><td>group 1</td><td>d<sub>1i</sub></td><td>n<sub>1i</sub></td></tr><tr><td>group 0</td><td>d<sub>0i</sub></td><td>n<sub>0i</sub></td></tr><tr><td><b>both</b></td><td><b>d<sub>i</sub></b></td><td><b>n<sub>i</sub></b></td></tr></table>
+      <p class="small" style="margin:0">If H₀ is true, the d<sub>i</sub> events fall in group 1 in proportion to its share of the risk set: <b>E<sub>1i</sub> = d<sub>i</sub> · n<sub>1i</sub> / n<sub>i</sub></b>. <span class="tiny">Example: 10 at risk, 4 of them in group 1, 2 events → 0.8 expected in group 1.</span></p>
+    </div>
+    <div class="col">
+      <p class="kicker" style="margin:0 0 4px">Add up over all event times</p>
+      <div class="card" style="padding:12px 18px;font-size:20px;line-height:1.7">
+        O = Σ d<sub>1i</sub> &nbsp;<span class="tiny">observed events in group 1</span><br>
+        E = Σ d<sub>i</sub> · n<sub>1i</sub> / n<sub>i</sub> &nbsp;<span class="tiny">expected under H₀</span><br>
+        V = Σ d<sub>i</sub> · (n<sub>1i</sub>/n<sub>i</sub>) · (n<sub>0i</sub>/n<sub>i</sub>) · (n<sub>i</sub> − d<sub>i</sub>)/(n<sub>i</sub> − 1) &nbsp;<span class="tiny">variance of O − E</span>
+      </div>
+      <p class="kicker" style="margin:14px 0 4px">The test statistic</p>
+      <div class="card" style="padding:10px 18px;font-size:24px;border-left:3px solid var(--sc1)">χ² = (O − E)² / V &nbsp;<span class="small">~ χ² with 1 df under H₀</span></div>
+      <ul class="small" style="margin:12px 0 0;padding-left:22px;line-height:1.4;font-size:17px">
+        <li style="font-size:17px"><b>O &lt; E:</b> group 1 had fewer events than its share of the risk set predicts, so a lower hazard.</li>
+        <li style="font-size:17px">It gives a <b>p-value, not an effect size</b>: for "how much", use the hazard ratio (Cox).</li>
+        <li style="font-size:17px">Every event time counts equally, so if the curves <b>cross</b>, early and late differences can cancel.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · notebook section C</span></div>
+  <aside class="notes">The objective: compare two survival curves as a whole, using censored patients properly, with no assumption about the shape of the curves (it is non-parametric, like Kaplan–Meier). The null hypothesis is that both groups have the same hazard at every time, which is the same as identical survival curves. The test looks at each event time separately. Just before that time, some patients are still at risk in each group; d events happen. If the groups really were the same, which group the events fall in is like drawing d balls from an urn with n₁ of one colour and n₀ of the other: the expected number in group 1 is d × n₁ / n, and its variance is the hypergeometric variance shown. Censored patients simply leave the risk set, exactly as in Kaplan–Meier. Add up over all event times: O observed events in group 1, E expected, V the variance. If H₀ is true, O − E is close to 0 and (O − E)² / V follows a χ² distribution with 1 degree of freedom (equivalently, Z = (O − E)/√V is approximately standard normal). For k groups the same idea gives k − 1 df. Reading it: O below E means fewer events than expected in group 1, a lower hazard. Limits: it only gives a p-value; the size of the difference is the hazard ratio (in fact the log-rank test is the score test of a Cox model with one binary covariate, so they usually agree). Each event time is weighted equally, so it is most powerful when one group's hazard is a constant multiple of the other's (proportional hazards); when the curves cross, early and late differences cancel in the sum. The next slide shows O and E accumulating over follow-up in the real data.</aside>
+</section>
+
 <!-- ============ 6 LOG-RANK ============ -->
 <section class="slide" id="logrank">
   <h1>Log-rank: <em>observed</em> vs <em>expected</em> events.</h1>
