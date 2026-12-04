@@ -185,22 +185,24 @@
     <div class="col" style="flex:1">
       <div class="stat"><span class="k" id="cxK">GROUP HAZARD RATIO</span><span class="v num" id="cxHR"></span></div>
       <p class="small" id="cxMsg"></p>
+      <p class="callout" style="margin-top:14px;font-size:17px"><b>Assumption: proportional hazards.</b> Each HR is the same at every time point. Check it before you report one number (next slide).</p>
     </div>
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · section D</span></div>
-  <aside class="notes">Cox regression is to survival what linear and logistic regression were yesterday: exp(coefficient) is a hazard ratio, and each one is adjusted for the others in the model. Start with Simulated: crude HR 0.93, nothing to see; add age and it drops to 0.64, near the true 0.6. The drug went to older patients, and age raises the hazard, so the benefit was hidden. GBSG2 is the contrast: the therapy groups differ in menopausal status (Day 1) but adjusting barely moves the HR, because a confounder must be tied to both the treatment and the outcome. All values computed with lifelines, as in the notebook.</aside>
+  <aside class="notes">Cox regression is to survival what linear and logistic regression were yesterday: exp(coefficient) is a hazard ratio, and each one is adjusted for the others in the model. Start with Simulated: crude HR 0.93, nothing to see; add age and it drops to 0.64, near the true 0.6. The drug went to older patients, and age raises the hazard, so the benefit was hidden. GBSG2 is the contrast: the therapy groups differ in menopausal status (Day 1) but adjusting barely moves the HR, because a confounder must be tied to both the treatment and the outcome. All values computed with lifelines, as in the notebook. One assumption comes with every Cox model: proportional hazards. Each hazard ratio is taken to be constant over follow-up, so one number can stand for the whole curve. The next slide shows what happens when it is not, and how to check it.</aside>
 </section>
 
 <!-- ============ 9 PH ============ -->
 <section class="slide" id="ph">
-  <h1>One number assumes the effect <em>doesn't change</em>.</h1>
+  <h1>Cox assumes the effect <em>doesn't change</em> over time.</h1>
   <div class="controls"><div class="seg" id="phS"><span class="lab">Scenario</span></div></div>
   <div class="row" style="gap:20px">
-    <div class="col" style="flex:1.25"><svg id="phSurv" width="560" height="380"></svg></div>
-    <div class="col" style="flex:1"><svg id="phHR" width="440" height="250"></svg><p class="small" id="phMsg" style="margin-top:6px"></p></div>
+    <div class="col" style="flex:1.25"><svg id="phSurv" width="560" height="360"></svg>
+      <p class="callout" style="margin-top:8px;max-width:540px;font-size:17px"><b>Check it:</b> log(−log S) curves roughly parallel, and the Schoenfeld residual test per variable (section E). If it fails, report the curves or HRs per time window.</p></div>
+    <div class="col" style="flex:1"><svg id="phHaz" width="440" height="165"></svg><svg id="phHR" width="440" height="165"></svg><p class="small" id="phMsg" style="margin-top:6px"></p></div>
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">The lecture · notebook section E (optional)</span></div>
-  <aside class="notes">Proportional hazards: the HR is the same at every time point (right panel flat). Early harm, late benefit: surgery, aggressive chemotherapy. The curves cross; a log-rank test and a single Cox HR average the harm and the benefit and can find nothing. Effect wears off: the curves separate and then run parallel. In both cases report the curves, or HRs for separate time windows, rather than one HR. In GBSG2, tumour grade III fails the Schoenfeld test (p = 0.003): its effect is strongest early.</aside>
+  <aside class="notes">This is the one assumption Cox regression (and the hazard ratio itself) rests on. Proportional hazards: the HR is the same at every time point (bottom right panel flat). It does not mean a constant hazard: here the baseline hazard peaks in the first two years and then falls, as recurrence does in GBSG2, and the treated hazard follows it at 0.6 times the height (top right panel). A constant hazard would be the exponential model, a much stronger assumption; Cox never estimates the baseline hazard at all. Early harm, late benefit: surgery, aggressive chemotherapy. The curves cross; a log-rank test and a single Cox HR average the harm and the benefit and can find nothing. Effect wears off: the curves separate and then run parallel. In both cases report the curves, or HRs for separate time windows, rather than one HR. In GBSG2, tumour grade III fails the Schoenfeld test (p = 0.003): its effect is strongest early. How to check, as in notebook section E: plot log(−log S(t)) against log time for each group (roughly parallel lines if hazards are proportional), and run the Schoenfeld residual test (lifelines proportional_hazard_test or check_assumptions; small p = evidence against). Like normality tests, with large samples it flags small departures, so look at the plot too.</aside>
 </section>
 
 <!-- ============ 10 HANDS-ON ============ -->
@@ -278,7 +280,7 @@
     <ol class="big" style="padding-left:34px;margin:22px 0 34px;max-width:1080px">
       <li style="font-size:27px">A censored time is <em>information</em>: "at least this long". Never drop it or call it an event.</li>
       <li style="font-size:27px">Kaplan–Meier + numbers at risk; report survival at a <em>fixed time</em> as well as the median.</li>
-      <li style="font-size:27px">Hazard ratio = ratio of event <em>rates</em> among those still at risk, assumed constant over time.</li>
+      <li style="font-size:27px">Hazard ratio = ratio of event <em>rates</em> among those still at risk; Cox assumes the <em>ratio</em> is constant over time (the hazards themselves can change): check it.</li>
       <li style="font-size:27px">Translate HRs into <em>absolute</em> survival for patients; adjust in Cox like any regression.</li>
     </ol>
     <p style="font-size:22px;color:rgba(255,255,255,.75);margin:0">Next · <span style="color:var(--sc3)">Experimental design</span>: no analysis can rescue a design that confounds or pseudoreplicates.</p>
@@ -574,11 +576,11 @@ hooks['cox']={init(){
 
 /* ---- 9 proportional hazards ---- */
 hooks['ph']={init(){
-  const SC={prop:{lab:'proportional',hr:t=>.6,msg:'The hazard ratio is the same at every time: one number summarises the effect well.'},
+  const SC={prop:{lab:'proportional',hr:t=>.6,msg:'Both hazards rise and fall (top), but their <b>ratio</b> stays the same (bottom). That is what Cox assumes, not a constant hazard.'},
     cross:{lab:'early harm, late benefit',hr:t=>t<1?2.2:.35,msg:'Treatment is harmful at first, then protective. The curves <b>cross</b>; a single HR (or the log-rank test) averages harm and benefit and may find "no effect".'},
     wear:{lab:'effect wears off',hr:t=>t<2?.35:1,msg:'Strong early benefit that fades: the curves separate, then run parallel. A single HR understates the early effect and overstates the late one.'}};
-  let k='prop';const h0=.25;
-  const W=560,H=380,m={l:60,r:90,t:20,b:50},sv=d3.select('#phSurv');
+  let k='prop';const h0=t=>.12+.35*t*Math.exp(-t/1.2);
+  const W=560,H=360,m={l:60,r:90,t:20,b:50},sv=d3.select('#phSurv');
   const x=d3.scaleLinear().domain([0,6]).range([m.l,W-m.r]),y=d3.scaleLinear().domain([0,1]).range([H-m.b,m.t]);
   sv.append('g').attr('transform',`translate(${m.l},0)`).call(g=>axisL(g,y,5,W-m.l-m.r)).call(g=>g.selectAll('.tick text').text(d=>pct(d)));
   sv.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,6));
@@ -586,16 +588,23 @@ hooks['ph']={init(){
   sv.append('text').attr('class','axlab').attr('transform',`translate(14,${(H-m.b+m.t)/2}) rotate(-90)`).attr('text-anchor','middle').text('Proportion event-free');
   const c0=sv.append('path').attr('fill','none').attr('stroke',C.ink2).attr('stroke-width',3),c1=sv.append('path').attr('fill','none').attr('stroke',C.pc2).attr('stroke-width',3);
   const l0=sv.append('text').attr('class','lbl').style('fill',C.ink2).text('control'),l1=sv.append('text').attr('class','lbl purple').text('treated');
-  const W2=440,H2=250,m2={l:60,r:20,t:24,b:44},hv=d3.select('#phHR');
+  const W2=440,H2=165,m2={l:60,r:20,t:24,b:40},zv=d3.select('#phHaz'),hv=d3.select('#phHR');
   const x2=d3.scaleLinear().domain([0,6]).range([m2.l,W2-m2.r]),y2=d3.scaleLog().domain([.25,3]).range([H2-m2.b,m2.t]);
+  const yz=d3.scaleLinear().domain([0,.65]).range([H2-m2.b,m2.t]);
+  zv.append('g').attr('transform',`translate(0,${H2-m2.b})`).call(g=>axisB(g,x2,6));
+  zv.append('g').attr('transform',`translate(${m2.l},0)`).call(g=>g.call(d3.axisLeft(yz).ticks(3).tickFormat(d3.format('.1f'))).attr('class','axis'));
+  const zk=zv.append('text').attr('class','lbl').attr('x',m2.l).attr('y',12).style('font-size','14px');
+  zk.append('tspan').text('hazard (events per year): ');zk.append('tspan').style('fill',C.ink2).text('control');
+  zk.append('tspan').text(' · ');zk.append('tspan').style('fill',C.pc2).text('treated');
+  const z0=zv.append('path').attr('fill','none').attr('stroke',C.ink2).attr('stroke-width',2.5),z1=zv.append('path').attr('fill','none').attr('stroke',C.pc2).attr('stroke-width',2.5);
   hv.append('g').attr('transform',`translate(0,${H2-m2.b})`).call(g=>axisB(g,x2,6));
   hv.append('g').attr('transform',`translate(${m2.l},0)`).call(g=>g.call(d3.axisLeft(y2).tickValues([.25,.5,1,2,3]).tickFormat(d3.format('~g'))).attr('class','axis'));
   hv.append('line').attr('x1',m2.l).attr('x2',W2-m2.r).attr('y1',y2(1)).attr('y2',y2(1)).attr('stroke',C.pc1).attr('stroke-dasharray','5 4');
-  hv.append('text').attr('class','axlab').attr('x',(W2+m2.l)/2).attr('y',H2-6).attr('text-anchor','middle').text('Years');
-  hv.append('text').attr('class','lbl').attr('x',m2.l).attr('y',12).style('font-size','14px').text('hazard ratio at each moment (treated / control)');
+    hv.append('text').attr('class','lbl').attr('x',m2.l).attr('y',12).style('font-size','14px').text('hazard ratio at each moment (treated / control), years');
   const hp=hv.append('path').attr('fill','none').attr('stroke',C.sc1).attr('stroke-width',3);
-  function draw(){const s=SC[k],ts=d3.range(0,6.001,.02);let H1=0,prev=0;const S1=[],S0=[];
-    ts.forEach(t=>{H1+=h0*s.hr(t)*(t-prev);prev=t;S1.push([t,Math.exp(-H1)]);S0.push([t,Math.exp(-h0*t)])});
+  function draw(){const s=SC[k],ts=d3.range(0,6.001,.02);let H0=0,H1=0,prev=0;const S1=[],S0=[];
+    ts.forEach(t=>{const dt=t-prev;H0+=h0(t)*dt;H1+=h0(t)*s.hr(t)*dt;prev=t;S1.push([t,Math.exp(-H1)]);S0.push([t,Math.exp(-H0)])});
+    const lz=f=>d3.line().x(t=>x2(t)).y(t=>yz(f(t)))(ts);z0.transition().duration(600).attr('d',lz(h0));z1.transition().duration(600).attr('d',lz(t=>h0(t)*s.hr(t)));
     const ln=d3.line().x(d=>x(d[0])).y(d=>y(d[1]));c0.transition().duration(600).attr('d',ln(S0));c1.transition().duration(600).attr('d',ln(S1));
     l0.transition().duration(600).attr('x',x(6)+6).attr('y',y(S0[S0.length-1][1])+(S0[S0.length-1][1]>S1[S1.length-1][1]?-4:14));
     l1.transition().duration(600).attr('x',x(6)+6).attr('y',y(S1[S1.length-1][1])+(S0[S0.length-1][1]>S1[S1.length-1][1]?14:-4));
