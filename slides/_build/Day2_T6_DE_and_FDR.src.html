@@ -164,7 +164,24 @@
     </div>
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · section C · the dataset</span></div>
-  <aside class="notes">Before the results, make sure everyone knows what the samples are. Airway smooth muscle cells from four donors, each split in two: one dish left untreated, one treated with dexamethasone, a glucocorticoid like the steroids in asthma inhalers. So there are only 8 samples, but they come in 4 pairs. The paper (Himes et al. 2014) used this to find glucocorticoid-responsive genes; CRISPLD2 was their headline gene, and FKBP5, TSC22D3 (GILZ), PER1 and DUSP1 are classic steroid-response genes, so they make good sanity checks if pairs look them up in their results. Ask the room before moving on: what differs more, two cell lines, or the same cell line with and without the drug? That's the question the volcano slide answers, after a look at what DESeq2 does with these counts.</aside>
+  <aside class="notes">Before the results, make sure everyone knows what the samples are. Airway smooth muscle cells from four donors, each split in two: one dish left untreated, one treated with dexamethasone, a glucocorticoid like the steroids in asthma inhalers. So there are only 8 samples, but they come in 4 pairs. The paper (Himes et al. 2014) used this to find glucocorticoid-responsive genes; CRISPLD2 was their headline gene, and FKBP5, TSC22D3 (GILZ), PER1 and DUSP1 are classic steroid-response genes, so they make good sanity checks if pairs look them up in their results. Ask the room before moving on: what differs more, two cell lines, or the same cell line with and without the drug? The next slide answers it with a picture of the samples.</aside>
+</section>
+
+<!-- ============ 6b2 PCA ============ -->
+<section class="slide" id="pca">
+  <h1>Look before you test: samples group by <em>cell line</em>.</h1>
+  <div class="controls"><div class="seg" id="pcY"><span class="lab">Vertical axis</span></div></div>
+  <div class="row" style="gap:28px">
+    <div class="col" style="flex:0 0 640px"><svg id="pcSvg" width="640" height="420"></svg></div>
+    <div class="col">
+      <p class="small" style="margin:0 0 12px">Each dot is a <b>sample</b>, placed by its whole expression profile (the 500 most variable genes, variance-stabilised counts).</p>
+      <p class="small" style="margin:0 0 12px"><b>Arrows</b> join the same cell line, control → dexamethasone. They point the <b>same way</b>: the drug effect is consistent.</p>
+      <p class="small" style="margin:0 0 12px">But the cell lines sit <b>far apart</b>: donors differ about as much as the drug changes them. Unpaired, all of that counts as noise; paired, it is removed.</p>
+      <div class="callout" style="font-size:18px">Before any test, look for: a sample far from its group (outlier), or samples that group by date or batch instead of biology.</div>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · section C · quality check before testing</span></div>
+  <aside class="notes">The standard first look at any RNA-seq experiment, before any test: a PCA of the samples. Computed with PyDESeq2 on the same airway counts: variance-stabilised counts (blind to the design), the 500 most variable genes. Each of the first three components explains a similar share of the variance (about 27%, 26% and 22%). PC1 mixes the drug and the cell lines; within each cell line, dexamethasone moves the sample to the right by a similar amount, so the arrows are roughly parallel. Switch the vertical axis between PC2 and PC3: different cell lines separate on each, so the donors account for two of the three main directions of variation. This answers the question from the previous slide: the same cell line with and without the drug is often closer than two cell lines. That is why the paired design on the next slides finds more genes: it compares each treated sample with its own control. What to look for in your own data: a sample that sits away from its replicates (check its library, consider whether to drop it), and grouping by something that is not biology, such as extraction date, sequencing lane or person, which means a batch effect to put in the design (Day 3, experimental design).</aside>
 </section>
 
 <!-- ============ 6c WHAT DESEQ2 DOES ============ -->
@@ -204,6 +221,23 @@
   </div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · section C · discussion question 1</span></div>
   <aside class="notes">Precomputed with PyDESeq2 on the same airway counts the notebook uses. Volcano plot: x = log2 fold change, y = −log10 p; pink = padj &lt; 0.05. Switch designs: same data, about 40% more genes with the paired design, because the large cell-line differences no longer count as noise. Exactly the logic of the same-mice card on Day 1.</aside>
+</section>
+
+<!-- ============ 7b FOLD-CHANGE CUT-OFFS ============ -->
+<section class="slide" id="lfc-test">
+  <h1>"Changed more than 2×"? <em>Test</em> it, don't filter.</h1>
+  <div class="controls"><div class="seg" id="ltM"><span class="lab">Genes called</span></div></div>
+  <div class="row" style="gap:24px">
+    <div class="col" style="flex:1.8"><div class="plot"><canvas id="ltCan" width="1440" height="820" style="width:720px;height:410px"></canvas><svg id="ltSvg" width="720" height="410"></svg></div></div>
+    <div class="col" style="flex:1">
+      <div class="stat"><span class="k">padj &lt; 0.05</span><span class="v num" id="ltA"></span></div>
+      <div class="stat"><span class="k" style="color:var(--sc1)">… AND |log2FC| &gt; 1 (FILTER)</span><span class="v num" id="ltF"></span></div>
+      <div class="stat"><span class="k" style="color:var(--pc2)">TEST OF |log2FC| &gt; 1</span><span class="v num" id="ltT"></span></div>
+      <p class="small" id="ltMsg" style="margin-top:8px"></p>
+    </div>
+  </div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Debrief · section C · fold-change cut-offs</span></div>
+  <aside class="notes">Almost every RNA-seq paper filters its list with padj &lt; 0.05 and |log2FC| &gt; 1 and then calls the result "genes changed more than 2-fold". Walk through the three buttons. All significant genes: 3,075 genes changed at all, many by only 10–30%: real, but maybe not interesting. The filter keeps the ones whose estimate is above 2×. The problem: the test behind padj asked "is the change zero?", not "is it more than 2×?". A gene whose true change is 1.5× passes the filter whenever noise pushes its estimate past 2×, and noisy genes are exactly the ones most likely to be pushed there (the winner's curse, later today). So the FDR of 5% holds for "changed", not for "changed more than 2×". DESeq2 can test the claim you want to make: lfcThreshold = 1 in R (PyDESeq2: lfc_null = 1, alt_hypothesis = "greaterAbs"), whose null hypothesis is |log2FC| ≤ 1. Only about a quarter of the filtered genes survive: these changed more than 2× at FDR 5%. On the volcano the boundary is no longer a vertical line at ±1: each gene needs its estimate to be clearly beyond 1, given its own standard error, so genes just past the line are not called. Computed with PyDESeq2 on the same airway counts and paired design. Practical advice: if the size of the change matters for your claim, test it; otherwise report all padj &lt; 0.05 genes with their (shrunken) fold changes and let the reader see the sizes.</aside>
 </section>
 
 <!-- ============ 8 P-VALUE HISTOGRAM ============ -->
@@ -317,13 +351,31 @@
   <aside class="notes">Power for a prescribed effect, not for the observed one. DESeq2 gives every gene a standard error for its log2 fold change (lfcSE), which depends on the gene's counts, its dispersion and the design, not on the effect we happened to observe. For a fold change we care about, say 2× (log2FC = 1), the chance that the Wald test calls the gene at the FDR cut-off is Φ(1 / SE − z) (plus a negligible term for the wrong direction), where z is the cut-off BH actually reached: p ≤ about 0.01 (z ≈ 2.6) with all 4 cell lines, about 0.005 (z ≈ 2.85) in a 2-cell-line half. Each curve is the average over the genes in one expression band (mean normalised count). Points to make: (1) power is a property of each gene, not of the experiment: with all 4 cell lines a doubling is almost certain to be found for well-expressed genes and almost never for genes under 10 counts, which are about a fifth of the genome here. (2) Switch to the half design: the SE grows by about 1.6× (more than √2, because the BH cut-off and the dispersion estimates also get worse) and the whole family of curves shifts right. At 2× a typical well-expressed gene drops to about 50–80% power. That is why many real discovery hits failed to reach padj &lt; 0.05 in replication on the previous slides. (3) Do not plug the observed fold change into this formula: that "observed power" is just the p-value in disguise and, for selected genes, inflated by the winner's curse. Caveats: lfcSE is itself an estimate (noisy for low counts); the BH cut-off depends on how many genes truly change, so for planning you have to guess it; and real effects vary between donors, which lowers power further. For planning: scale a pilot's SEs by √(n_pilot / n_new) and read off which genes reach 80% power at the change you care about. Computed with PyDESeq2 (lfcSE) on the same airway counts; values in the 2-cell-line design are averages over the 6 possible halves.</aside>
 </section>
 
+<!-- ============ 9d VENN DIAGRAMS ============ -->
+<section class="slide" id="venn">
+  <h1>Significant in one, not the other ≠ <em>different</em>.</h1>
+  <div class="controls"><div class="seg" id="vnSplit"><span class="lab">Halves</span></div></div>
+  <div class="row" style="gap:24px">
+    <div class="col" style="flex:0 0 620px"><svg id="vnSvg" width="620" height="360"></svg></div>
+    <div class="col">
+      <div class="stat"><span class="k" style="color:var(--sc1)">SIGNIFICANT IN ONLY ONE HALF</span><span class="v num" id="vnOnly"></span></div>
+      <div class="stat"><span class="k">OF THESE, SAME DIRECTION IN THE OTHER HALF</span><span class="v num" id="vnDir"></span></div>
+      <div class="stat"><span class="k">OF THESE, SIGNIFICANT WITH ALL 4 CELL LINES</span><span class="v num" id="vnFull"></span></div>
+      <p class="small" style="margin-top:8px">Same cells, same drug, same lab: nothing is "specific" to either half. The non-overlap is <b>low power</b>, not biology.</p>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:6px;font-size:19px">Knockout vs wild type? Don't compare two gene lists: <b>test the difference</b>, with the interaction <code>~ genotype + treatment + genotype:treatment</code> (Day 2 · Topic 2).</div>
+  <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Comparing gene lists · the Venn diagram trap</span></div>
+  <aside class="notes">A very common figure: DE in condition A, DE in condition B (two genotypes, two time points, two tissues), a Venn diagram of the two gene lists, and a paper section on the "A-specific" genes. Here both halves of the airway experiment measure exactly the same thing, the same drug on the same kind of cells in the same lab, yet a large share of the genes is significant in only one half. Change the halves: the picture is similar each time. Those one-half genes nearly all change in the same direction in the other half, and most are significant when all 4 cell lines are analysed together: they are real responders that missed the cut-off in one half because 2 cell lines give little power (previous slide). "Significant in A, not significant in B" is not evidence that the effect differs, the same point as "does the drug work in men?" in the interactions session (Day 2 T2): the difference between significant and not significant is not itself significant. The right analysis puts both conditions in one model and tests the interaction, genotype:treatment in the design formula, whose coefficient is the difference between the two fold changes; its padj tells you which genes respond differently. We can't fit that here because airway has only one factor of interest; the halves are the cleanest case where we know the true answer is "no difference".</aside>
+</section>
+
 <!-- ============ 10 STATEMENTS ============ -->
 <section class="slide" id="statements">
   <h1>Which statements are <em>correct</em>?</h1>
   <p class="lead" style="font-size:21px">Click a statement to reveal.</p>
   <div class="qcards" id="qcards"></div>
   <div class="footer"><img src="__LOGO_POS__" alt="GIMM"><span class="kicker">Concept check · discussion questions 2 and 3</span></div>
-  <aside class="notes">Statement 1 is the most common misreading. Statement 3 is discussion question 2 (qPCR follow-up). Statement 4 is discussion question 3: with 12 cytokines and a confirmatory goal, Bonferroni; for an exploratory screen, BH.</aside>
+  <aside class="notes">Statement 1 is the most common misreading. Statement 3 is discussion question 2 (qPCR follow-up). Statement 4 is discussion question 3: with 12 cytokines and a confirmatory goal, Bonferroni; for an exploratory screen, BH. Statement 5 comes from the power slide: absence from the list is weak evidence of no effect, especially for low-count genes such as many transcription factors. Statement 6 is the Venn slide: compare effects with an interaction, not by comparing lists.</aside>
 </section>
 
 <!-- ============ 11 AI ============ -->
@@ -513,6 +565,31 @@ hooks['airway']={init(){
   document.getElementById('awN').textContent=d3.format(',')(DE.paired.mlp.filter(v=>v!=null).length);
 }};
 
+/* ---- 6b2 PCA of the samples (airway_extras.json: VST, top 500 genes, PyDESeq2) ---- */
+const EX = __JSON:airway_extras__;
+hooks['pca']={init(){
+  const W=640,H=420,m={l:64,r:20,t:20,b:50},svg=d3.select('#pcSvg'),P=EX.pca,pct=d3.format('.0%');
+  const halo=s=>s.style('stroke','#fff').style('stroke-width','4px').style('stroke-linejoin','round').style('paint-order','stroke');
+  svg.append('defs').append('marker').attr('id','pcArr').attr('viewBox','0 0 10 10').attr('refX',9).attr('refY',5).attr('markerWidth',7).attr('markerHeight',7).attr('orient','auto-start-reverse').append('path').attr('d','M0,0L10,5L0,10z').attr('fill',C.muted);
+  const lim=d3.max(P,d=>Math.max(Math.abs(d.pc1),Math.abs(d.pc2),Math.abs(d.pc3)))*1.15;
+  const x=d3.scaleLinear().domain([-lim,lim]).range([m.l,W-m.r]),y=d3.scaleLinear().domain([-lim,lim]).range([H-m.b,m.t]);
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(g=>axisL(g,y,5,W-m.l-m.r));svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,6));
+  svg.append('text').attr('class','axlab').attr('x',(W+m.l)/2).attr('y',H-8).attr('text-anchor','middle').text(`PC1 (${pct(EX.ve[0])} of the variance)`);
+  const yl=svg.append('text').attr('class','axlab').attr('transform',`translate(14,${(H-m.b+m.t)/2}) rotate(-90)`).attr('text-anchor','middle');
+  const lg=svg.append('g').attr('transform',`translate(${m.l+12},${m.t+14})`);[[C.ink2,'control'],[C.pc2,'dexamethasone']].forEach(([c,t],i)=>{lg.append('circle').attr('cx',i*120+6).attr('cy',-4).attr('r',6).attr('fill',c);lg.append('text').attr('class','lbl').attr('x',i*120+16).attr('y',1).text(t)});
+  const cells=[...new Set(P.map(d=>d.cell))],pair=cells.map(c=>({c,a:P.find(d=>d.cell===c&&d.dex==='control'),b:P.find(d=>d.cell===c&&d.dex==='treated')}));
+  const arr=svg.append('g').selectAll('line').data(pair).join('line').attr('stroke',C.muted).attr('stroke-width',2).attr('marker-end','url(#pcArr)');
+  const dots=svg.append('g').selectAll('circle').data(P).join('circle').attr('r',9).attr('fill',d=>d.dex==='treated'?C.pc2:C.ink2).attr('stroke','#fff').attr('stroke-width',2)
+    .on('mousemove',(ev,d)=>showTip(ev,`${d.id} · ${d.cell} · ${d.dex}`)).on('mouseleave',hideTip);
+  const labs=svg.append('g').selectAll('text').data(pair).join('text').attr('class','lbl').style('font-size','14px').call(halo).text(d=>d.c);
+  function draw(k){const yk=k===2?'pc2':'pc3';yl.text(`PC${k} (${pct(EX.ve[k-1])} of the variance)`);
+    const sh=(a,b,r)=>{const dx=x(b.pc1)-x(a.pc1),dy=y(b[yk])-y(a[yk]),L=Math.hypot(dx,dy)||1;return[dx/L*r,dy/L*r]};
+    arr.transition().duration(500).attr('x1',d=>x(d.a.pc1)+sh(d.a,d.b,11)[0]).attr('y1',d=>y(d.a[yk])+sh(d.a,d.b,11)[1]).attr('x2',d=>x(d.b.pc1)-sh(d.a,d.b,12)[0]).attr('y2',d=>y(d.b[yk])-sh(d.a,d.b,12)[1]);
+    dots.transition().duration(500).attr('cx',d=>x(d.pc1)).attr('cy',d=>y(d[yk]));
+    labs.transition().duration(500).attr('x',d=>(x(d.a.pc1)+x(d.b.pc1))/2).attr('y',d=>Math.min(y(d.a[yk]),y(d.b[yk]))-16).attr('text-anchor','middle')}
+  segButtons('pcY',[[2,'PC2'],[3,'PC3']],2,draw);draw(2);
+}};
+
 /* ---- 6c what DESeq2 does: size factors, NB model, dispersion shrinkage, test + filtering (airway_disp.json, PyDESeq2) ---- */
 hooks['deseq']={init(){
   const P=__JSON:airway_disp__,W=680,H=420,svg=d3.select('#dqSvg'),n=d3.format(','),eq=document.getElementById('dqEq');
@@ -577,6 +654,29 @@ hooks['design']={init(){
   document.getElementById('dsN').textContent=d3.format(',')(DE.paired.mlp.filter(v=>v!=null).length);
   document.getElementById('dsP').textContent=d3.format(',')(sigCount(DE.paired.sig));document.getElementById('dsU').textContent=d3.format(',')(sigCount(DE.unpaired.sig));
   segButtons('dsD',[['unpaired','~ dex (unpaired)'],['paired','~ cell line + dex (paired)']],'unpaired',draw);draw('unpaired');
+}};
+
+/* ---- 7b fold-change cut-offs: filter vs test of |log2FC| > 1 (EX.lfc1: PyDESeq2 lfc_null = 1, greaterAbs) ---- */
+hooks['lfc-test']={init(){
+  const W=720,H=410,m={l:56,r:20,t:16,b:48},D=DE.paired,cv=document.getElementById('ltCan'),ctx=cv.getContext('2d');ctx.scale(2,2);const svg=d3.select('#ltSvg'),n=d3.format(',');
+  const x=d3.scaleLinear().domain([-7,7]).range([m.l,W-m.r]).clamp(true),y=d3.scaleLinear().domain([0,80]).range([H-m.b,m.t]).clamp(true);
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(g=>axisB(g,x,7));svg.append('g').attr('transform',`translate(${m.l},0)`).call(g=>axisL(g,y,5,W-m.l-m.r)).select('.grid').attr('opacity',.5);
+  svg.append('text').attr('class','axlab').attr('x',(W+m.l)/2).attr('y',H-6).attr('text-anchor','middle').text('log2 fold change (dexamethasone vs control)');
+  svg.append('text').attr('class','axlab').attr('transform',`translate(14,${(H-m.b+m.t)/2}) rotate(-90)`).attr('text-anchor','middle').text('−log10 p (capped at 80)');
+  const vl=svg.append('g').attr('opacity',0);[-1,1].forEach(v=>vl.append('line').attr('x1',x(v)).attr('x2',x(v)).attr('y1',m.t).attr('y2',H-m.b).attr('stroke',C.ink2).attr('stroke-dasharray','5 4'));
+  vl.append('text').attr('class','lbl').attr('x',x(1)+6).attr('y',m.t+14).style('font-size','13px').style('stroke','#fff').style('stroke-width','4px').style('paint-order','stroke').text('2× up');
+  vl.append('text').attr('class','lbl').attr('x',x(-1)-6).attr('y',m.t+14).attr('text-anchor','end').style('font-size','13px').style('stroke','#fff').style('stroke-width','4px').style('paint-order','stroke').text('2× down');
+  const ok=d3.range(NG).filter(i=>D.lfc[i]!=null&&D.mlp[i]!=null),sig=i=>D.sig[i]==='1';
+  const R={all:i=>sig(i),filter:i=>sig(i)&&Math.abs(D.lfc[i])>100,test:i=>EX.lfc1[i]==='1'},col={all:'rgba(36,0,70,.5)',filter:'rgba(255,0,102,.6)',test:'rgba(153,51,255,.75)'};
+  const cnt={};Object.keys(R).forEach(k=>cnt[k]=ok.filter(R[k]).length);
+  document.getElementById('ltA').textContent=n(cnt.all);document.getElementById('ltF').innerHTML=`${n(cnt.filter)}`;document.getElementById('ltT').innerHTML=`${n(cnt.test)} <small>${d3.format('.0%')(cnt.test/cnt.filter)} of the filtered list</small>`;
+  const msg={all:'Every gene that changed at all, many by only 10–30%: real, but maybe not interesting.',
+    filter:'The usual practice: keep the genes whose <b>estimate</b> is beyond 2×. But padj answered "is the change zero?", not "is it more than 2×?". A gene that truly changed 1.5× gets in whenever noise pushed it past the line, so the 5% FDR does <b>not</b> hold for "changed more than 2×".',
+    test:'Test the claim itself: null hypothesis |log2FC| ≤ 1 (DESeq2 <code>lfcThreshold = 1</code>; PyDESeq2 <code>lfc_null = 1</code>, <code>alt_hypothesis = "greaterAbs"</code>). These genes changed more than 2× at FDR 5%. Genes just past the line are not called: they must be <b>clearly</b> beyond it.'};
+  function draw(k){ctx.clearRect(0,0,W,H);
+    for(const pass of [0,1])for(const i of ok){const s=R[k](i);if(s!==!!pass)continue;ctx.fillStyle=s?col[k]:'rgba(167,153,181,.3)';ctx.beginPath();ctx.arc(x(D.lfc[i]/100),y(D.mlp[i]/100),s?1.7:1.3,0,6.283);ctx.fill()}
+    vl.transition().duration(300).attr('opacity',k==='all'?0:1);document.getElementById('ltMsg').innerHTML=msg[k]}
+  segButtons('ltM',[['all','padj < 0.05'],['filter','… and |log2FC| > 1 (filter)'],['test','test of |log2FC| > 1']],'all',draw);draw('all');
 }};
 
 /* ---- 8 p-value histogram ---- */
@@ -682,12 +782,44 @@ hooks['gene-power']={init(){
   sl.oninput=draw;draw();
 }};
 
+/* ---- 9d Venn diagram of the two halves: same experiment, different lists ---- */
+hooks['venn']={init(){
+  const LINES=['N052611','N061011','N080611','N61311'],splits=[['N052611','N061011'],['N052611','N080611'],['N052611','N61311']],W=620,H=360,svg=d3.select('#vnSvg'),n=d3.format(','),pc=d3.format('.0%');
+  const halo=s=>s.style('stroke','#fff').style('stroke-width','4px').style('stroke-linejoin','round').style('paint-order','stroke');
+  // area of the lens where two circles (radii a, b, centres d apart) overlap
+  const lens=(a,b,d)=>{if(d>=a+b)return 0;if(d<=Math.abs(a-b))return Math.PI*Math.min(a,b)**2;
+    const A=a*a*Math.acos((d*d+a*a-b*b)/(2*d*a)),B=b*b*Math.acos((d*d+b*b-a*a)/(2*d*b)),Cc=.5*Math.sqrt((-d+a+b)*(d+a-b)*(d-a+b)*(d+a+b));return A+B-Cc};
+  const cA=svg.append('circle').attr('fill',C.sc1).attr('fill-opacity',.14).attr('stroke',C.sc1).attr('stroke-width',2.5),cB=svg.append('circle').attr('fill',C.pc2).attr('fill-opacity',.14).attr('stroke',C.pc2).attr('stroke-width',2.5);
+  const tA=svg.append('text').attr('class','lbl').style('font-size','26px').attr('text-anchor','middle').call(halo),tB=svg.append('text').attr('class','lbl').style('font-size','26px').attr('text-anchor','middle').call(halo),tAB=svg.append('text').attr('class','lbl').style('font-size','26px').attr('text-anchor','middle').call(halo);
+  const hA=svg.append('text').attr('class','lbl pink').style('font-size','15px').attr('text-anchor','middle').call(halo),hB=svg.append('text').attr('class','lbl purple').style('font-size','15px').attr('text-anchor','middle').call(halo);
+  const sub=svg.append('text').attr('class','lbl').attr('x',W/2).attr('y',H-8).attr('text-anchor','middle').style('font-size','14px').style('fill',C.muted).text('genes with padj < 0.05 in each half (paired DESeq2, 2 cell lines each)');
+  function draw(si){const a=splits[si],b=LINES.filter(l=>!a.includes(l)),DA=DE.subs[a.join('+')],DB=DE.subs[b.join('+')],F=DE.paired;
+    const ok=d3.range(NG).filter(i=>DA.lfc[i]!=null&&DB.lfc[i]!=null),sA=i=>DA.sig[i]==='1',sB=i=>DB.sig[i]==='1';
+    const both=ok.filter(i=>sA(i)&&sB(i)).length,onlyA=ok.filter(i=>sA(i)&&!sB(i)),onlyB=ok.filter(i=>sB(i)&&!sA(i)),only=onlyA.concat(onlyB);
+    // circle areas proportional to list sizes (largest radius 125), centres placed so the overlap area matches
+    const nA=both+onlyA.length,nB=both+onlyB.length,mx=Math.max(nA,nB),rA=125*Math.sqrt(nA/mx),rB=125*Math.sqrt(nB/mx),target=both/nA*Math.PI*rA*rA;
+    let lo=Math.abs(rA-rB),hi=rA+rB;for(let it=0;it<50;it++){const md=(lo+hi)/2;if(lens(rA,rB,md)>target)lo=md;else hi=md}const d=(lo+hi)/2,cy=180;
+    const xA=W/2-(rA+d+rB)/2+rA,xB=xA+d;cA.transition().duration(500).attr('cx',xA).attr('cy',cy).attr('r',rA);cB.transition().duration(500).attr('cx',xB).attr('cy',cy).attr('r',rB);
+    // a count whose crescent is too thin to hold it goes just outside the circle
+    const inA=(xB-rB)-(xA-rA)>80,inB=(xB+rB)-(xA+rA)>80;
+    tA.attr('text-anchor',inA?'middle':'end').transition().duration(500).attr('x',inA?(xA-rA+(xB-rB))/2:xA-rA-10).attr('y',cy+9).text(n(onlyA.length));
+    tB.attr('text-anchor',inB?'middle':'start').transition().duration(500).attr('x',inB?(xA+rA+xB+rB)/2:xB+rB+10).attr('y',cy+9).text(n(onlyB.length));
+    tAB.transition().duration(500).attr('x',(Math.max(xB-rB,xA-rA)+Math.min(xA+rA,xB+rB))/2).attr('y',cy+9).text(n(both));
+    hA.transition().duration(500).attr('x',xA).attr('y',cy-rA-12).text(`half 1: ${a.join(' + ')}`);hB.transition().duration(500).attr('x',xB).attr('y',cy+rB+26).text(`half 2: ${b.join(' + ')}`);
+    const dir=only.filter(i=>Math.sign(DA.lfc[i])===Math.sign(DB.lfc[i])).length/only.length,full=only.filter(i=>F.sig[i]==='1').length/only.length;
+    document.getElementById('vnOnly').innerHTML=`${n(only.length)} <small>${pc(only.length/(only.length+both))} of the genes called in either half</small>`;
+    document.getElementById('vnDir').textContent=pc(dir);document.getElementById('vnFull').textContent=pc(full)}
+  segButtons('vnSplit',splits.map((s,i)=>[i,`${s.join(' + ')} | rest`]),0,draw);draw(0);
+}};
+
 /* ---- 10 statements ---- */
 hooks['statements']={init(){qcards('qcards',[
   [false,'A gene with padj = 0.03 has a 3% chance of being a false positive.','BH controls the false discovery rate of the list at a cutoff, not a per-gene probability. Genes near the cutoff are more likely false than those at the top.'],
   [true,'With 20,000 genes and nothing changing, raw p < 0.05 would still call about 1,000 genes.','Correct: 5% of 20,000. That is why raw p-values are useless for screens.'],
   [true,'If you follow up your 20 strongest hits by qPCR, expect smaller fold changes than DESeq2 reported, and some failures.','Correct: the winner\'s curse. At FDR 5%, about 1 in 20 may be false, often fewer among the very top, but the effect sizes are inflated.'],
-  [false,'Bonferroni is always better than BH because it makes fewer false calls.','It depends on the goal. For a handful of confirmatory tests, Bonferroni. For discovery screens, BH finds far more true genes at an acceptable false share.']])}};
+  [false,'Bonferroni is always better than BH because it makes fewer false calls.','It depends on the goal. For a handful of confirmatory tests, Bonferroni. For discovery screens, BH finds far more true genes at an acceptable false share.'],
+  [false,'A gene that is not on your DE list was not affected by the treatment.','Not significant is not "unchanged". Power is low for low-count genes: with 4 cell lines, a gene under 10 counts that doubles is almost never called.'],
+  [false,'Genes significant in the knockout but not in the wild type respond only in the knockout.','Two gene lists differ even when the effect is identical (the Venn slide). Test the difference: the genotype:treatment interaction.']])}};
 
 /* ---- 11 AI ---- */
 

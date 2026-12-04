@@ -27,3 +27,11 @@ genes with the same padj < 0.05 call. The script that produced `airway_de.json` 
 8 samples and writes the size factors and reads per sample, the gene-wise and final dispersions of 5,000 random genes,
 the fitted trend, and the counts behind padj (19,271 tested, 3,737 removed by independent filtering). With PyDESeq2 0.5.4 it
 calls 3,077 genes at padj < 0.05, against 3,075 in `airway_de.json`; the slide shows the latter, as the volcano slide does.
+
+## Airway PCA and fold-change test (`airway_extras.json`, Day 2 T6 "pca" and "lfc-test" slides)
+
+`make_airway_extras.py <data_dir> ../airway_de.json ../airway_extras.json` (same input, about 1 min) runs the paired model
+on all 8 samples and writes the PCA of the samples (VST blind to the design, 500 most variable genes; PC1–PC3 explain
+27%, 26% and 22%) and the genes called by a test of |log2FC| > 1 (`lfc_null = 1`, `alt_hypothesis = "greaterAbs"`: 198
+genes), in `airway_de.json`'s gene order (the script checks the fold changes match: r = 0.99999). The slide's filter count
+(padj < 0.05 and |log2FC| > 1) is computed in the page from `airway_de.json` (808; 815 with PyDESeq2 0.5.4).

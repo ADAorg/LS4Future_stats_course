@@ -8,3 +8,7 @@
 .plot svg{position:relative}
 .split{display:flex;gap:10px;margin:2px 0 8px}
 .split span{border-radius:999px;padding:3px 12px;font-size:15px;border:1.5px solid}
+.qcards{grid-template-columns:repeat(3,1fr)}
+.qcard{min-height:0;padding:14px 18px}
+.qcard .q{font-size:19px}
+.qcard .a{font-size:16px}
